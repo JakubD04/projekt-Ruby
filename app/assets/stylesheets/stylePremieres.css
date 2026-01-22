@@ -1,0 +1,188 @@
+/* --- TŁO: Chłodny gradient --- */
+.premieres-page-wrapper {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #E0C3FC 0%, #8EC5FC 100%);
+  color: #334155;
+  padding: 3rem 1rem;
+  font-family: 'Inter', sans-serif;
+  position: relative;
+  overflow-x: hidden; 
+}
+
+/* Kontener główny */
+.premieres-page-wrapper .premieres-container {
+  max-width: 1280px; 
+  margin: 0 auto;
+  position: relative;
+  z-index: 10;
+}
+
+/* Nagłówek strony */
+.premieres-page-wrapper .premieres-header {
+  text-align: center;
+  margin-bottom: 5rem;
+}
+.premieres-page-wrapper .premieres-title { text-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+
+/* --- TŁO: ANIMOWANE KSZTAŁTY --- */
+.premieres-page-wrapper .background-shapes {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none;
+}
+.premieres-page-wrapper .shape { position: absolute; background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(8px); border-radius: 50%; z-index: 0; }
+.premieres-page-wrapper .shape-1 { width: 300px; height: 300px; top: -5%; left: -5%; animation: floatShape 15s infinite alternate; }
+.premieres-page-wrapper .shape-2 { width: 200px; height: 200px; bottom: 10%; right: -5%; animation: floatShape 12s infinite reverse; }
+.premieres-page-wrapper .shape-3 { width: 150px; height: 150px; top: 40%; left: 20%; animation: floatShape 20s infinite alternate-reverse; }
+.premieres-page-wrapper .shape-4 { width: 100px; height: 100px; bottom: 30%; right: 20%; animation: floatShape 10s infinite alternate; }
+
+@keyframes floatShape {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  100% { transform: translate(30px, 40px) rotate(10deg); }
+}
+
+/* --- GRID --- */
+.premieres-page-wrapper .premieres-grid {
+  display: grid; 
+  grid-template-columns: 1fr; 
+  gap: 5rem 2.5rem; 
+  padding: 1rem;
+  margin-top: 2rem; 
+}
+@media (min-width: 768px) { .premieres-page-wrapper .premieres-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .premieres-page-wrapper .premieres-grid { grid-template-columns: repeat(3, 1fr); } }
+
+/* --- KARTA FILMU (Wersja Premiery) --- */
+.premieres-page-wrapper .movie-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 2rem;
+  overflow: visible; 
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+  transition: transform 0.3s ease;
+  background: white; 
+  position: relative;
+  /* Reset stylów z repertuaru na wszelki wypadek */
+  height: auto; 
+  border: none;
+}
+
+.premieres-page-wrapper .movie-card:hover {
+  transform: translateY(-8px);
+}
+
+/* 1. Górny panel (Header) */
+.premieres-page-wrapper .movie-card-header {
+  height: 0; 
+  background: none; 
+  width: 100%;
+}
+
+/* 2. Kontener Plakatu */
+.premieres-page-wrapper .movie-poster-container {
+  margin-top: -30px; 
+  padding: 0 1.5rem;
+  position: relative;
+  z-index: 20;
+}
+
+.premieres-page-wrapper .movie-poster-wrapper {
+  aspect-ratio: 2 / 3; 
+  border-radius: 1rem;
+  overflow: hidden;
+  background-color: #e0e7ff;
+  box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+  position: relative;
+}
+
+.premieres-page-wrapper .movie-poster {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+.premieres-page-wrapper .movie-card:hover .movie-poster { transform: scale(1.05); }
+
+.premieres-page-wrapper .movie-poster-placeholder {
+  width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+  color: #818cf8; font-size: 3rem; background-color: #e0e7ff;
+}
+
+/* Badge daty */
+.premieres-page-wrapper .date-badge {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  background-color: white;
+  color: #4f46e5;
+  font-weight: 700;
+  font-size: 0.8rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 0.75rem;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  display: flex; align-items: center; gap: 0.4rem;
+}
+
+/* 3. Dolna biała część (Body) */
+.premieres-page-wrapper .movie-card-body {
+  padding: 1rem 1.5rem 2rem 1.5rem;
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  margin-top: -20px; 
+  padding-top: 3rem; 
+}
+
+.premieres-page-wrapper .movie-title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #1e293b;
+  margin-bottom: 0.5rem;
+  line-height: 1.2;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.premieres-page-wrapper .movie-info {
+  display: flex;
+  align-items: center;
+  font-size: 0.9rem;
+  color: #6366f1;
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+.premieres-page-wrapper .movie-info i { margin-right: 0.4rem; }
+
+.premieres-page-wrapper .movie-description {
+  font-size: 0.9rem;
+  color: #64748b;
+  margin-bottom: 1.5rem;
+  line-height: 1.6;
+  flex-grow: 1;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Przycisk na dole */
+.premieres-page-wrapper .movie-btn-disabled {
+  width: 100%;
+  padding: 1rem;
+  background-color: #6366f1;
+  color: white;
+  font-weight: 700;
+  border-radius: 1rem;
+  border: none;
+  cursor: not-allowed;
+  text-align: center;
+  font-size: 1rem;
+  opacity: 0.8;
+  box-shadow: 0 4px 10px rgba(99, 102, 241, 0.3);
+  transition: opacity 0.3s;
+}
+
+.premieres-page-wrapper .empty-state { padding: 4rem 1rem; }
+.premieres-page-wrapper .empty-icon { color: white; background: rgba(255,255,255,0.2); border-radius: 50%; padding: 1.5rem; font-size: 2rem; }
+.premieres-page-wrapper .empty-text h3 { color: white; margin-top: 1rem; }
+.premieres-page-wrapper .empty-text p { color: rgba(255,255,255,0.8); }

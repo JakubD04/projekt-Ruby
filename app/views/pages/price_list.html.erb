@@ -1,0 +1,109 @@
+<div class="price-page-wrapper relative min-h-screen pt-16 pb-20 font-sans overflow-hidden">
+
+  <%# Animowane kształty w tle %>
+  <div class="background-shapes">
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+    <div class="shape shape-3"></div>
+    <div class="shape shape-4"></div>
+  </div>
+
+  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+    <div class="text-center mb-12">
+      <h1 class="text-4xl font-extrabold text-slate-700 mb-2">Cennik biletów</h1>
+      <p class="text-slate-500 text-lg font-medium">Sprawdź aktualne ceny biletów na seanse i maratony filmowe.</p>
+    </div>
+
+    <%# SEKCJA: SEANSE REPERTUAROWE %>
+    <section class="price-section">
+      <h2 class="text-3xl font-bold text-white text-center mb-8">Seanse repertuarowe</h2>
+
+      <div class="main-card bg-[#eef2f6] rounded-[3rem] p-6 md:p-10 relative overflow-hidden max-w-4xl mx-auto">
+
+        <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400"></div>
+
+        <div class="price-alert rounded-2xl p-5 mb-6 text-white shadow-lg flex flex-col sm:flex-row justify-between items-center relative overflow-hidden">
+          <div class="ticket-dropdown mb-3 sm:mb-0 z-10">
+            <select class="ticket-type text-slate-700 rounded-lg px-3 py-2 outline-none">
+              <option value="normal">Bilet Normalny</option>
+              <option value="student">Bilet Student (-4 zł)</option>
+              <option value="senior">Bilet Senior 70+ (-6 zł)</option>
+              <option value="couple">Bilet Para (-5 zł)</option>
+              <option value="group">Bilet Grupa 10+ (-5,50 zł)</option>
+            </select>
+          </div>
+          <div class="text-center z-10">
+            <div class="price-alert-main font-bold text-xl">4 dni do seansu</div>
+            <div class="price-alert-sub text-sm opacity-90">NAWET 12 ZŁ TANIEJ!</div>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <div class="price-row flex flex-col sm:flex-row items-center justify-between p-4 bg-gray-50 rounded-xl shadow-neu-out-sm">
+            <div class="price-title text-lg font-semibold text-slate-700 mb-2 sm:mb-0">1 BILET NA FILM</div>
+            <div class="price-options flex flex-wrap justify-center gap-3">
+              <div class="price-badge bg-indigo-500 text-white font-bold p-3 rounded-full text-lg shadow-md transition-all duration-300 cursor-pointer" data-base="19.9" data-days="4">19,90 ZŁ</div>
+              <div class="price-badge bg-gray-200 text-slate-700 font-bold p-3 rounded-full text-lg shadow-md transition-all duration-300 cursor-pointer" data-base="23.9" data-days="3">23,90 ZŁ</div>
+              <div class="price-badge bg-gray-200 text-slate-700 font-bold p-3 rounded-full text-lg shadow-md transition-all duration-300 cursor-pointer" data-base="27.9" data-days="2">27,90 ZŁ</div>
+              <div class="price-badge bg-gray-200 text-slate-700 font-bold p-3 rounded-full text-lg shadow-md transition-all duration-300 cursor-pointer" data-base="29.9" data-days="1">29,90 ZŁ</div>
+              <div class="price-badge bg-gray-200 text-slate-700 font-bold p-3 rounded-full text-lg shadow-md transition-all duration-300 cursor-pointer" data-base="31.9" data-days="0">31,90 ZŁ</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="price-info mt-6 pt-4 border-t border-gray-200 flex flex-wrap justify-center gap-6 text-sm text-slate-600">
+          <div class="flex items-center gap-2"><i class="fas fa-desktop text-indigo-500"></i> Internet Dopłata internetowa 1,50 zł / bilet</div>
+          <div class="flex items-center gap-2"><i class="fas fa-glasses text-indigo-500"></i> 3D Glasses Dopłata za okulary 3D +3,90 zł / bilet</div>
+        </div>
+      </div>
+    </section>
+
+    <%# SEKCJA: MARATONY FILMOWE %>
+    <section class="marathon-section mt-12">
+      <h2 class="text-3xl font-bold text-white text-center mb-8">Maratony filmowe</h2>
+
+      <div class="main-card bg-[#eef2f6] rounded-[3rem] p-6 md:p-10 relative overflow-hidden max-w-4xl mx-auto">
+
+        <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-rose-400 via-pink-400 to-purple-400"></div>
+
+        <div class="price-alert bg-rose-500 rounded-2xl p-5 mb-6 text-white shadow-lg flex flex-col sm:flex-row justify-between items-center relative overflow-hidden">
+          <div class="ticket-dropdown mb-3 sm:mb-0 z-10">
+            <select class="ticket-type text-slate-700 rounded-lg px-3 py-2 outline-none">
+              <option value="normal">Bilet Normalny</option>
+              <option value="student">Bilet Student (-4 zł)</option>
+              <option value="senior">Bilet Senior 70+ (-6 zł)</option>
+              <option value="couple">Bilet Para (-5 zł)</option>
+              <option value="group">Bilet Grupa 10+ (-5,50 zł)</option>
+            </select>
+          </div>
+          <div class="text-center z-10">
+            <div class="price-alert-main font-bold text-xl">4 dni do seansu</div>
+            <div class="price-alert-sub text-sm opacity-90">NAWET 12 ZŁ TANIEJ!</div>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <div class="price-row flex flex-col sm:flex-row items-center justify-between p-4 bg-gray-50 rounded-xl shadow-neu-out-sm">
+            <div class="price-title text-lg font-semibold text-slate-700 mb-2 sm:mb-0">1 BILET NA MARATON</div>
+            <div class="price-options flex flex-wrap justify-center gap-3">
+              <div class="price-badge bg-rose-500 text-white font-bold p-3 rounded-full text-lg shadow-md transition-all duration-300 cursor-pointer" data-base="39.8" data-days="4">39,80 ZŁ</div>
+              <div class="price-badge bg-gray-200 text-slate-700 font-bold p-3 rounded-full text-lg shadow-md transition-all duration-300 cursor-pointer" data-base="47.8" data-days="3">47,80 ZŁ</div>
+              <div class="price-badge bg-gray-200 text-slate-700 font-bold p-3 rounded-full text-lg shadow-md transition-all duration-300 cursor-pointer" data-base="55.8" data-days="2">55,80 ZŁ</div>
+              <div class="price-badge bg-gray-200 text-slate-700 font-bold p-3 rounded-full text-lg shadow-md transition-all duration-300 cursor-pointer" data-base="59.8" data-days="1">59,80 ZŁ</div>
+              <div class="price-badge bg-gray-200 text-slate-700 font-bold p-3 rounded-full text-lg shadow-md transition-all duration-300 cursor-pointer" data-base="63.8" data-days="0">63,80 ZŁ</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="price-info mt-6 pt-4 border-t border-gray-200 flex flex-wrap justify-center gap-6 text-sm text-slate-600">
+          <div class="flex items-center gap-2"><i class="fas fa-desktop text-rose-500"></i> Internet Dopłata internetowa 1,50 zł / bilet</div>
+          <div class="flex items-center gap-2"><i class="fas fa-glasses text-rose-500"></i> 3D Glasses Dopłata za okulary 3D +3,90 zł / bilet</div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<%# Załadowanie skryptu obsługującego przeliczanie cen w cenniku %>
+<%= javascript_include_tag "priceList" %>

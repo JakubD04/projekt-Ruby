@@ -1,0 +1,410 @@
+@import url('https://fonts.googleapis.com/css?family=Lato&display=swap');
+
+:root {
+  --seat-available: #444451;
+  --seat-selected: #79e4ff;
+  --seat-occupied: #e55646;
+  --seat-vip: #ffc357; /* Złoty */
+  --text-color: #fff;
+  --bg-color: #242333;
+  --bg-gradient-start: #2b2b36;
+  --bg-gradient-end: #1a1a24;
+}
+
+/* --- NAPRAWA TŁA (GRADIENT NA HTML) --- */
+html {
+    min-height: 100%;
+    /* Gradient na elemencie nadrzędnym (html) */
+    background: linear-gradient(180deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+    background-repeat: no-repeat;
+    background-attachment: fixed; /* Tło "stoi" w miejscu */
+    background-size: cover;
+}
+
+body {
+  /* Body przeźroczyste, dziedziczy tło z html */
+  background: transparent;
+  color: var(--text-color);
+  font-family: 'Lato', sans-serif;
+  margin: 0;
+  min-height: 100vh;
+}
+
+/* --- STYL PRZYCISKU WRÓĆ (NORMALNY, NIE ABSOLUTNY) --- */
+.btn-back-white {
+    /* Usunięto absolute, top, left */
+    background-color: #ffffff;
+    color: #1a1a24;
+    
+    padding: 10px 24px;
+    border-radius: 50px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.95rem;
+    
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap; /* Żeby tekst się nie łamał */
+    
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    transition: transform 0.2s, box-shadow 0.2s, background-color 0.2s;
+    
+    /* Dodatkowy margines, żeby odsunąć od plakatu */
+    margin-right: 10px;
+}
+
+.btn-back-white i {
+    font-size: 1.1em;
+}
+
+.btn-back-white:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(255, 255, 255, 0.4);
+    background-color: #f8f8f8;
+}
+
+/* --- UKŁAD NAGŁÓWKA --- */
+.booking-container {
+    max-width: 1100px; /* Nieco szerzej, żeby przycisk się zmieścił */
+    margin: 0 auto;
+    padding: 20px;
+    text-align: center;
+    padding-bottom: 50px;
+}
+
+.movie-header-content {
+    display: flex;
+    align-items: center;      
+    justify-content: center;  
+    gap: 20px;                
+    text-align: left;         
+    margin-bottom: 20px;
+}
+
+/* Responsywność - na telefonie przycisk nad plakatem */
+@media (max-width: 700px) {
+    .movie-header-content {
+        flex-direction: column; 
+        text-align: center;
+    }
+    .btn-back-white {
+        margin-right: 0;
+        margin-bottom: 15px; /* Odstęp pod przyciskiem na mobile */
+    }
+    .header-text { text-align: center; }
+}
+
+
+/* --- RESZTA STYLÓW BEZ ZMIAN --- */
+.summary-panel {
+    font-size: 1.3em;
+    font-weight: bold;
+}
+
+/* Legenda */
+.showcase {
+  background: rgba(0, 0, 0, 0.2);
+  padding: 15px;
+  border-radius: 8px;
+  list-style-type: none;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-bottom: 30px;
+}
+
+.showcase li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legend-seat {
+    width: 20px; 
+    height: 20px;
+    border-radius: 3px;
+    display: inline-block;
+}
+.legend-seat.available { background: var(--seat-available); }
+.legend-seat.selected { background: var(--seat-selected); }
+.legend-seat.occupied { background: var(--seat-occupied); }
+.legend-seat.vip { background: var(--seat-vip); }
+
+/* Ekran */
+.screen-container {
+  perspective: 1000px;
+  margin-bottom: 30px;
+}
+.screen {
+  background-color: #fff;
+  height: 60px;
+  width: 100%;
+  max-width: 500px;
+  margin: 0 auto;
+  transform: rotateX(-45deg);
+  box-shadow: 0 3px 10px rgba(255, 255, 255, 0.7);
+  border-radius: 5px;
+}
+.screen-text { margin-top: -25px; color: #aaa; font-size: 12px; letter-spacing: 2px;}
+
+/* KONTENER MAPY */
+.theater-container {
+    display: flex;
+    justify-content: center;
+    overflow-x: auto; 
+    padding: 20px 0;
+}
+
+.seat-grid {
+    display: grid;
+    gap: 6px; 
+    align-items: center;
+    justify-items: center;
+    min-width: 600px; 
+}
+
+.row-label {
+    color: #999;
+    font-weight: bold;
+    font-size: 12px;
+}
+
+/* --- FOTELE --- */
+.seat-cell {
+    width: 100%; 
+    max-width: 35px; 
+    aspect-ratio: 1/1; 
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    font-size: 12px;
+    transition: all 0.2s ease;
+}
+
+.seat-cell.empty { background: transparent; pointer-events: none; }
+
+.seat-cell.seat {
+    background-color: var(--seat-available);
+    color: rgba(255,255,255,0.7);
+    cursor: pointer;
+}
+.seat-cell.seat:hover:not(.occupied) {
+    transform: scale(1.15);
+    background-color: #666;
+    z-index: 10;
+}
+.seat-cell.selected {
+    background-color: var(--seat-selected);
+    color: #000;
+    transform: scale(1.1);
+    box-shadow: 0 0 8px var(--seat-selected);
+}
+
+/* --- KANAPA VIP --- */
+.seat-cell.couch {
+    aspect-ratio: auto; 
+    width: 100%;
+    max-width: 76px; 
+    height: 100%; 
+    background-color: #555; 
+    color: var(--seat-vip); 
+    border-radius: 6px;
+    font-size: 16px;
+    border: 1px solid #666; 
+}
+
+.seat-cell.couch:hover:not(.occupied) {
+    border-color: var(--seat-vip);
+    background-color: #666;
+    transform: scale(1.03);
+}
+
+.seat-cell.couch.selected {
+    background-color: var(--seat-vip); 
+    color: #000; 
+    box-shadow: 0 0 15px rgba(255, 215, 0, 0.5); 
+    border-color: var(--seat-vip);
+}
+
+.seat-cell.occupied {
+    background-color: var(--seat-occupied);
+    color: #fff;
+    cursor: not-allowed;
+    opacity: 0.5;
+    border: none;
+}
+
+.seat-cell.wheelchair { font-size: 14px; }
+
+/* Button Dalej */
+.btn-checkout {
+    background-color: var(--seat-selected);
+    color: #000;
+    border: none;
+    padding: 12px 40px;
+    border-radius: 30px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 20px;
+    transition: transform 0.2s;
+}
+
+.btn-checkout:not(:disabled):hover {
+    transform: scale(1.05);
+    background-color: #79e4ff;
+}
+.btn-checkout:disabled {
+    background-color: #444;
+    color: #888;
+    cursor: not-allowed;
+}
+
+/* --- LISTA --- */
+.selected-seats-container {
+    background-color: #00000093;
+    padding: 15px;
+    border-radius: 8px;
+    text-align: left;
+    margin-bottom: 20px;
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.selected-seats-container h3 {
+    margin-top: 0;
+    font-size: 1.1em;
+    border-bottom: 1px solid #444;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+}
+
+#selected-seats-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.seat-summary-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.705);
+    font-size: 0.95em;
+}
+
+.seat-summary-item:last-child { border-bottom: none; }
+
+.seat-type {
+    color: #ccc;
+    font-size: 0.85em;
+    margin-left: 5px;
+    font-style: italic;
+}
+
+.seat-price {
+    font-weight: bold;
+    color: var(--seat-selected); 
+}
+
+.empty-list-msg {
+    color: #fffdfddc;
+    font-style: italic;
+    text-align: center;
+    padding: 10px;
+}
+
+.movie-info{
+    font-weight:bolder;
+    font-size: 2rem;
+    color: black;
+}
+
+.header-poster {
+    width: 200px;             
+    height: 300px;            
+    object-fit: cover;        
+    border-radius: 6px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.5); 
+    margin-bottom: 10px;
+}
+
+.header-text h1 {
+    margin: 0 0 10px 0;
+    line-height: 1.1;
+}
+
+/* --- MODAL --- */
+.modal-overlay {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.8); 
+    display: flex; justify-content: center; align-items: center;
+    z-index: 2000; opacity: 1;
+    transition: opacity 0.3s ease, visibility 0.3s;
+}
+
+.modal-overlay.hidden {
+    opacity: 0; visibility: hidden; pointer-events: none;
+}
+
+.modal-content {
+    background: #2b2b36; 
+    padding: 30px;
+    border-radius: 12px;
+    max-width: 500px; width: 90%;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+    border: 1px solid #444;
+    color: #fff;
+}
+
+.modal-content h2 {
+    margin-top: 0;
+    color: var(--seat-selected);
+    border-bottom: 1px solid #444;
+    padding-bottom: 15px; margin-bottom: 20px;
+    font-size: 1.5rem; font-weight: bold;
+}
+
+.modal-summary {
+    margin: 20px 0;
+    text-align: left;
+    background: rgba(0, 0, 0, 0.3);
+    padding: 15px;
+    border-radius: 8px;
+    max-height: 250px; overflow-y: auto; 
+}
+
+.modal-summary ul { list-style: none; padding: 0; margin: 0; }
+.modal-summary li {
+    display: flex; justify-content: space-between; padding: 8px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.1); font-size: 0.95em;
+}
+.modal-summary li:last-child { border-bottom: none; }
+
+.modal-total {
+    font-size: 1.4em; font-weight: bold; margin: 25px 0;
+}
+.modal-total span { color: var(--seat-selected); }
+
+.modal-actions {
+    display: flex; justify-content: center; gap: 20px;
+}
+
+.btn-confirm, .btn-cancel {
+    padding: 12px 30px; border: none; border-radius: 30px;
+    font-weight: bold; font-size: 1rem; cursor: pointer;
+    transition: transform 0.2s, background-color 0.2s;
+}
+
+.btn-confirm { background-color: var(--seat-selected); color: #000; }
+.btn-confirm:hover { background-color: #5ecce6; transform: scale(1.05); }
+
+.btn-cancel { background-color: transparent; border: 2px solid var(--seat-occupied); color: var(--seat-occupied); }
+.btn-cancel:hover { background-color: var(--seat-occupied); color: #fff; transform: scale(1.05); }

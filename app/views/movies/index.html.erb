@@ -1,0 +1,52 @@
+<div class="price-page-wrapper relative min-h-screen pt-16 pb-20 font-sans overflow-hidden">
+  <%# Animowane kształty w tle %>
+  <div class="background-shapes">
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+    <div class="shape shape-3"></div>
+    <div class="shape shape-4"></div>
+  </div>
+
+  <div class="index-container relative z-10">
+    <% if @movies.any? %>
+      <%# Główne ID i klasa karuzeli %>
+      <div id="trailerCarousel" class="trailer-carousel">
+
+        <div id="carouselTrack" class="carousel-track">
+          <% @movies.each do |movie| %>
+            <div class="carousel-slide" data-movie-id="<%= movie.id %>">
+              <div class="video-wrapper">
+                <%# Wyciąganie ID YouTube przy użyciu helpera %>
+                <iframe
+                  src="https://www.youtube.com/embed/<%= get_youtube_id(movie.youtube_link) %>?autoplay=0&mute=0&controls=1&loop=0&rel=0&showinfo=0&modestbranding=1&enablejsapi=1"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowfullscreen>
+                </iframe>
+              </div>
+              <div class="trailer-info-overlay">
+                <h2 class="trailer-title"><%= movie.title %></h2>
+                <p class="trailer-subtitle">Aktualnie w kinach!</p>
+              </div>
+            </div>
+          <% end %>
+        </div>
+
+        <%# Przyciski nawigacyjne z ikonami FontAwesome %>
+        <button id="prevBtn" class="nav-btn prev-btn">
+          <i class="fas fa-chevron-left"></i>
+        </button>
+        <button id="nextBtn" class="nav-btn next-btn">
+          <i class="fas fa-chevron-right"></i>
+        </button>
+
+        <%# Kontener na kropki generowane przez JavaScript %>
+        <div id="dotsContainer" class="dots-container"></div>
+      </div>
+    <% else %>
+      <div class="empty-trailer-state text-center pt-20">
+        <h2 class="text-3xl font-extrabold text-white">Brak aktualnych zwiastunów w repertuarze.</h2>
+        <p class="text-white opacity-80 mt-2">Zapraszamy do sprawdzenia nadchodzących premier.</p>
+      </div>
+    <% end %>
+  </div>
+</div>

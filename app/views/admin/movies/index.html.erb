@@ -1,0 +1,43 @@
+<div class="price-page-wrapper relative min-h-screen pt-16 pb-20 font-sans overflow-hidden">
+  <div class="background-shapes">
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+    <div class="shape shape-3"></div>
+    <div class="shape shape-4"></div>
+  </div>
+
+  <div class="index-container relative z-10">
+    <% if @movies.any? %>
+      <%# ZMIANA: Klasa dopasowana do styleMain.css %>
+      <div id="trailerCarousel" class="carousel-container">
+        <div id="carouselTrack" class="carousel-track">
+          <% @movies.each do |movie| %>
+            <%# Używamy helpera get_youtube_id z Twojego MoviesController %>
+            <div class="carousel-slide">
+              <div class="video-wrapper">
+                <iframe
+                  src="https://www.youtube.com/embed/<%= get_youtube_id(movie.youtube_link) %>?enablejsapi=1"
+                  allowfullscreen>
+                </iframe>
+              </div>
+              <div class="trailer-info-overlay">
+                <h2 class="trailer-title text-white font-bold"><%= movie.title %></h2>
+                <p class="trailer-subtitle text-white opacity-90">Aktualnie w kinach!</p>
+              </div>
+            </div>
+          <% end %>
+        </div>
+
+        <%# ZMIANA: Klasy dopasowane do styleMain.css %>
+        <button id="prevBtn" class="carousel-btn prev">‹</button>
+        <button id="nextBtn" class="carousel-btn next">›</button>
+
+        <div id="dotsContainer" class="dots-container"></div>
+      </div>
+    <% else %>
+      <div class="empty-trailer-state text-center pt-20">
+        <h2 class="text-3xl font-extrabold text-white">Brak aktualnych zwiastunów.</h2>
+      </div>
+    <% end %>
+  </div>
+</div>

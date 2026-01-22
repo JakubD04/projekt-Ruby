@@ -1,0 +1,133 @@
+/* --- Zaktualizowany CSS do stylu logowania (Glassmorphism/Claymorphism) --- */
+
+/* --- TŁO: Pastelowy gradient "Dreamy Purple/Blue" --- */
+.contact-page-wrapper {
+  /* Zastąpienie starego gradientu nowym i dodanie klas z login.hbs */
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #E0C3FC 0%, #8EC5FC 100%);
+  padding: 3rem 1rem;
+  font-family: 'Inter', sans-serif;
+  overflow: hidden; 
+  position: relative;
+}
+
+/* --- MAIN CARD (Glassmorphism + Strong Shadow) --- */
+.main-card {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.5) inset;
+}
+
+/* Usuwamy niepotrzebny contact-container i contact-card, 
+   ponieważ używamy elastycznego kontenera `main-card` i styli Tailwind
+   z contact.hbs, ale zostawiamy style dla paneli */
+.contact-info-panel {
+  padding: 2.5rem;
+  background: #4f46e5; /* Użyty indigo-600 z Tailwinda */
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.contact-info-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 2rem;
+}
+
+.info-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.icon-circle {
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  /* Nowy, delikatniejszy efekt glassmorphismu na ikonie */
+  background-color: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon-circle i {
+  font-size: 1.1rem;
+  color: white;
+}
+
+.info-text h3 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin: 0;
+  opacity: 0.95;
+}
+
+.info-text p, .info-text ul {
+  margin-top: 0.25rem;
+  font-size: 0.95rem;
+  font-weight: 300;
+  line-height: 1.5;
+  opacity: 0.9;
+  list-style: none;
+  padding: 0;
+}
+
+/* Sekcja mapy */
+.contact-map-panel {
+  position: relative;
+  min-height: 400px;
+  background-color: #e5e7eb;
+}
+
+.map-iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+/* --- FLOATING ICONS (Glass effect) i Animacje (skopiowane z nowej styleLogin.css) --- */
+.float-icon {
+    position: absolute;
+    z-index: 0;
+    background: rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 12px 24px 0 rgba(31, 38, 135, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.18) inset;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.5s;
+}
+
+@keyframes float1 {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    50% { transform: translate(20px, -30px) rotate(6deg); }
+}
+@keyframes float2 {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    50% { transform: translate(-25px, 25px) rotate(-6deg); }
+}
+@keyframes float3 {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(15px, 15px) scale(1.05); }
+}
+
+.animate-float-1 { animation: float1 8s ease-in-out infinite; }
+.animate-float-2 { animation: float2 10s ease-in-out infinite; }
+.animate-float-3 { animation: float3 12s ease-in-out infinite; }
+
+
+/* Media Query jest już niepotrzebne, bo używamy klas Tailwind: lg:grid-cols-3 */

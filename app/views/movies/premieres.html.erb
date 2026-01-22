@@ -1,0 +1,74 @@
+<div class="premieres-page-wrapper relative min-h-screen pt-16 pb-20 font-sans overflow-hidden">
+
+  <%# Animowane kształty w tle - zachowane z oryginału %>
+  <div class="background-shapes">
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+    <div class="shape shape-3"></div>
+    <div class="shape shape-4"></div>
+  </div>
+
+  <div class="premieres-container relative z-10">
+
+    <div class="premieres-header text-center mb-12">
+      <h1 class="text-4xl font-extrabold mb-2 text-white">Nadchodzące Premiery</h1>
+      <p class="text-lg font-medium opacity-90 max-w-4xl mx-auto text-white">
+        Sprawdź, na co warto czekać. Te filmy wkrótce pojawią się w kinie Cheljoz.
+      </p>
+    </div>
+
+    <% if @movies.any? %>
+      <div class="premieres-grid">
+        <% @movies.each do |movie| %>
+          <div class="movie-card">
+
+            <div class="movie-card-header"></div>
+
+            <div class="movie-poster-container">
+              <div class="movie-poster-wrapper">
+                <% if movie.image_url.present? %>
+                  <%= image_tag movie.image_url, alt: movie.title, class: "movie-poster" %>
+                <% else %>
+                  <div class="movie-poster-placeholder">
+                    <i class="fas fa-film"></i>
+                  </div>
+                <% end %>
+
+                <div class="date-badge">
+                  <i class="far fa-calendar-alt"></i> <%= movie.release_date&.strftime("%d.%m.%Y") %>
+                </div>
+              </div>
+            </div>
+
+            <div class="movie-card-body">
+              <h3 class="movie-title font-bold text-xl mb-2"><%= movie.title %></h3>
+
+              <div class="movie-info text-sm mb-4">
+                <i class="far fa-clock"></i> <%= movie.duration %> min
+              </div>
+
+              <p class="movie-description text-gray-600 text-sm mb-6">
+                <%= movie.description %>
+              </p>
+
+              <button class="movie-btn-disabled w-full py-3 rounded-xl bg-gray-300 text-gray-600 font-bold cursor-not-allowed" disabled>
+                Sprzedaż wkrótce
+              </button>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="empty-state text-center p-20">
+        <div class="empty-icon mx-auto inline-flex p-6 rounded-full bg-white/20 text-white text-4xl mb-4 backdrop-blur-sm shadow-lg">
+          <i class="fas fa-video-slash"></i>
+        </div>
+        <div class="empty-text">
+          <h3 class="text-2xl font-bold text-white mb-2">Brak zapowiedzi</h3>
+          <p class="text-white opacity-80">W tym momencie nie mamy nowych zapowiedzi. Zajrzyj do nas później!</p>
+        </div>
+      </div>
+    <% end %>
+
+  </div>
+</div>

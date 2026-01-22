@@ -1,0 +1,9 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  days_before: 1
+  price_base: 9.99
+
+two:
+  days_before: 1
+  price_base: 9.99

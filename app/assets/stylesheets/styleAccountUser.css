@@ -1,0 +1,280 @@
+/* public/css/styleAccountUser.css */
+
+.user-dashboard-container {
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 0 20px;
+    font-family: 'Roboto', sans-serif;
+    color: #334155;
+    min-height: 70vh;
+}
+
+.user-header {
+    margin-bottom: 40px;
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 20px;
+}
+
+.user-header h1 {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: #1e293b;
+    margin: 0;
+}
+
+.highlight-text {
+    color: #6366f1;
+}
+
+/* --- KARTY NAWIGACYJNE --- */
+.user-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 40px;
+}
+
+.user-card {
+    background: white;
+    padding: 25px;
+    border-radius: 16px;
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.user-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+}
+
+.user-card.active {
+    border-color: #6366f1;
+    background: #e0e7ff;
+}
+
+.user-card .icon {
+    font-size: 2rem;
+    margin-bottom: 15px;
+    color: #6366f1;
+}
+
+.user-card h3 {
+    margin: 0 0 5px 0;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.user-card p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #64748b;
+}
+
+.user-card.danger:hover {
+    border-color: #ef4444;
+}
+.user-card.danger .icon { color: #ef4444; }
+
+/* --- SEKCJE ZAWARTOŚCI --- */
+.content-section {
+    display: none; /* Domyślnie ukryte, JS steruje klasą .active */
+    animation: fadeIn 0.4s ease;
+}
+
+.content-section.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.content-section h2 {
+    font-size: 1.8rem;
+    color: #334155;
+    margin-bottom: 30px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+/* --- LISTA BILETÓW --- */
+.tickets-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.ticket-item {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    border: 1px solid #e2e8f0;
+}
+
+.ticket-img {
+    width: 120px;
+    background: #000;
+}
+.ticket-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.ticket-info {
+    padding: 20px;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.ticket-info h3 { margin: 0 0 10px 0; font-size: 1.3rem; color: #1e293b; }
+.ticket-info p { margin: 3px 0; color: #475569; display: flex; align-items: center; gap: 8px; }
+
+.ticket-action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: #f8fafc;
+    border-left: 1px solid #e2e8f0;
+}
+
+/* --- HISTORIA TABELA --- */
+.history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.total-spent {
+    background: #f1f5f9;
+    padding: 10px 20px;
+    border-radius: 8px;
+    color: #475569;
+}
+.total-spent strong { color: #1e293b; margin-left: 5px; }
+
+.table-responsive {
+    overflow-x: auto;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+}
+
+.user-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 600px;
+}
+
+.user-table th {
+    background: #f8fafc;
+    padding: 15px;
+    text-align: left;
+    font-weight: 600;
+    color: #64748b;
+    border-bottom: 2px solid #e2e8f0;
+}
+
+.user-table td {
+    padding: 15px;
+    border-bottom: 1px solid #f1f5f9;
+    color: #334155;
+}
+
+/* --- BADGES --- */
+.badge {
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+.badge.success { background: #dcfce7; color: #166534; }
+.badge.danger { background: #fee2e2; color: #991b1b; }
+.badge.gray { background: #f1f5f9; color: #64748b; }
+
+.strikethrough { text-decoration: line-through; color: #94a3b8; }
+
+/* --- FORMULARZE (HASŁO) --- */
+.user-form {
+    max-width: 500px;
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+}
+
+.form-group { margin-bottom: 20px; }
+.form-group label { display: block; margin-bottom: 8px; font-weight: 600; color: #475569; }
+.form-group input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 1rem;
+}
+
+.btn-main {
+    background: #6366f1;
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 700;
+    width: 100%;
+    transition: background 0.3s;
+}
+.btn-main:hover { background: #4f46e5; }
+
+/* --- DANGER ZONE --- */
+.danger-zone {
+    border: 1px solid #fee2e2;
+    background: #fef2f2;
+    border-radius: 12px;
+    padding: 30px;
+}
+.danger-zone h2 { color: #b91c1c; }
+.btn-danger {
+    background: #ef4444;
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 700;
+    margin-top: 20px;
+}
+.btn-danger:hover { background: #dc2626; }
+
+/* RESPONSYWNOŚĆ */
+@media (max-width: 768px) {
+    .ticket-item { flex-direction: column; }
+    .ticket-img { width: 100%; height: 150px; }
+    .ticket-action { border-left: none; border-top: 1px solid #e2e8f0; }
+}
+
+.user-msg {
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.user-msg.success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+.user-msg.error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }

@@ -1,0 +1,60 @@
+<header class="header">
+  <div class="header-container">
+
+    <a href="<%= root_path %>">
+      <div class="logo-container">
+        <%= image_tag "logoKino.png", alt: "Cheljoz", class: "logo" %>
+      </div>
+    </a>
+
+    <div class="logo-space"></div>
+
+    <nav class="menu">
+      <%# Pobieramy zalogowanego użytkownika z sesji %>
+      <% current_user = User.find_by(id: session[:user_id]) if session[:user_id] %>
+
+      <% if current_user %>
+        <%# Widok dla Pracownika %>
+        <% if current_user.role == 'employee' %>
+          <li class="nav-item">
+            <a href="<%= employee_path %>" class="nav-link btn-employee" style="color:#a8aaf8; font-weight: bold;">
+              <i class="fas fa-id-badge"></i> Panel Pracownika
+            </a>
+          </li>
+        <% end %>
+
+        <%# Widok dla zwykłego Użytkownika %>
+        <% if current_user.role == 'user' %>
+          <li class="nav-item">
+            <a href="<%= profil_path %>" class="nav-link" style="color: #a8aaf8; font-weight: bold;">
+              <i class="fas fa-user"></i> Konto
+            </a>
+          </li>
+        <% end %>
+
+        <%# Widok dla Administratora %>
+        <% if current_user.role == 'admin' %>
+          <li class="nav-item">
+            <a href="<%= admin_path %>" class="nav-link admin-link" style="color: #ff4757; font-weight: bold;">
+              <i class="fas fa-tools"></i> Panel Admina
+            </a>
+          </li>
+        <% end %>
+      <% end %>
+
+      <%# Linki publiczne %>
+      <a href="<%= repertuar_path %>">Repertuar</a>
+      <a href="<%= zapowiedzi_path %>">Zapowiedzi</a>
+      <a href="<%= cennik_path %>">Cennik</a>
+
+      <% if current_user %>
+        <%# Formularz wylogowania (w Rails zaleca się button_to z metodą delete dla bezpieczeństwa) %>
+        <%= button_to "Wyloguj", wyloguj_path, method: :delete, class: "nav-link", style: "color:#ff4757; background:none; border:none; cursor:pointer; display:inline; padding:0; font:inherit;" %>
+      <% else %>
+        <a href="<%= logowanie_path %>">Logowanie</a>
+      <% end %>
+
+      <a href="<%= kontakt_path %>">Kontakt</a>
+    </nav>
+  </div>
+</header>

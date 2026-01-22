@@ -1,0 +1,154 @@
+<%# Import biblioteki Chart.js bezpośrednio w widoku %>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<div class="admin-dashboard-wrapper">
+  <div class="admin-header">
+    <%= link_to admin_path, class: "action-btn back-btn", style: "margin-bottom: 20px;" do %>
+      <i class="fas fa-arrow-left"></i> Wróć do Panelu
+    <% end %>
+    <h1 class="dashboard-title">Centrum Statystyk</h1>
+  </div>
+
+  <div class="stats-grid">
+    <%# Pudełka ze statystykami - dane pochodzą z @stats z AdminController %>
+    <div class="stat-box red">
+      <div class="stat-icon"><i class="fas fa-id-badge"></i></div>
+      <div class="stat-info">
+        <h3>Pracownicy</h3>
+        <p><%= @stats[:employees] %></p>
+      </div>
+    </div>
+
+    <div class="stat-box blue">
+      <div class="stat-icon"><i class="fas fa-users"></i></div>
+      <div class="stat-info">
+        <h3>Użytkownicy</h3>
+        <p><%= @stats[:users] %></p>
+      </div>
+    </div>
+
+    <div class="stat-box orange">
+      <div class="stat-icon"><i class="fas fa-film"></i></div>
+      <div class="stat-info">
+        <h3>Filmy</h3>
+        <p><%= @stats[:movies] %></p>
+      </div>
+    </div>
+
+    <div class="stat-box green" id="openTicketsChart" style="cursor: pointer; transition: 0.3s;">
+      <div class="stat-icon"><i class="fas fa-ticket-alt"></i></div>
+      <div class="stat-info">
+        <h3>Bilety </h3>
+        <p><%= @stats[:tickets] %></p>
+      </div>
+    </div>
+
+    <div class="stat-box purple" id="openRevenueChart" style="cursor: pointer; transition: 0.3s;">
+      <div class="stat-icon"><i class="fas fa-wallet"></i></div>
+      <div class="stat-info">
+        <h3>Przychód </h3>
+        <p><%= number_to_currency(@stats[:revenue], unit: "PLN", format: "%n %u") %></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats-tables-wrapper">
+    <div class="stat-section">
+      <h2 class="section-title"><i class="fas fa-trophy"></i> Top 5 Filmów</h2>
+      <div class="movies-table-container">
+        <table class="admin-table">
+          <thead>
+          <tr>
+            <th>Miejsce</th>
+            <th>Tytuł Filmu</th>
+            <th>Sprzedanych biletów</th>
+          </tr>
+          </thead>
+          <tbody>
+          <% @top_movies.each_with_index do |movie, index| %>
+            <tr>
+              <td class="font-bold text-center"><%= index + 1 %></td>
+              <td><%= movie.title %></td>
+              <td class="font-bold text-green-600"><%= movie.tickets_sold %></td>
+            </tr>
+          <% end %>
+          <% if @top_movies.empty? %>
+            <tr><td colspan="3">Brak danych sprzedażowych.</td></tr>
+          <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="stat-section">
+      <h2 class="section-title"><i class="fas fa-history"></i> Ostatnie 10 Rezerwacji</h2>
+      <div class="movies-table-container">
+        <table class="admin-table">
+          <thead>
+          <tr>
+            <th>Data</th>
+            <th>Klient</th>
+            <th>Film</th>
+            <th>Miejsce</th>
+            <th>Status</th>
+          </tr>
+          </thead>
+          <tbody>
+          <% @recent_bookings.each do |booking| %>
+            <tr>
+              <td class="font-bold text-gray-600">
+                <%= booking.created_at.strftime("%d.%m.%Y %H:%M") %>
+              </td>
+              <td>
+                <%= booking.user ? booking.user.email : tag.span("Usunięty", class: "text-gray-400") %>
+              </td>
+              <td>
+                <%= booking.screening&.movie ? booking.screening.movie.title : tag.span("Usunięty", class: "text-gray-400") %>
+              </td>
+              <td class="text-blue-600 font-bold"><%= booking.seat_number %></td>
+              <td>
+                <% case booking.status %>
+                <% when 'paid' %>
+                  <span class="text-green-600 font-bold">Opłacony</span>
+                <% when 'booked' %>
+                  <span class="text-yellow-600 font-bold">Zarezerwowany</span>
+                <% when 'cancelled' %>
+                  <span class="text-red-600 font-bold">Anulowany</span>
+                <% else %>
+                  <span class="text-gray-600"><%= booking.status %></span>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+          <% if @recent_bookings.empty? %>
+            <tr><td colspan="5" class="text-center p-4">Brak rezerwacji.</td></tr>
+          <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%# MODAL Z WYKRESAMI %>
+<div id="chartOverlay" class="manager-overlay">
+  <div class="manager-container" style="max-width: 900px;">
+    <div class="manager-header">
+      <h2 class="text-2xl font-bold text-slate-700">Analiza Sprzedaży</h2>
+      <button id="closeChartBtn" class="close-manager-btn">&times;</button>
+    </div>
+
+    <div class="chart-filters" style="display: flex; gap: 10px; justify-content: center; margin-bottom: 20px;">
+      <button class="chart-filter-btn active" data-filter="today">Dziś (Godziny)</button>
+      <button class="chart-filter-btn" data-filter="month">Ten Miesiąc (Dni)</button>
+      <button class="chart-filter-btn" data-filter="year">Ten Rok (Miesiące)</button>
+    </div>
+
+    <div class="chart-wrapper" style="position: relative; height: 400px; width: 100%;">
+      <canvas id="salesChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<%# Skrypt JS do obsługi wykresów i interakcji %>
+<%= javascript_include_tag "adminPanel" %>

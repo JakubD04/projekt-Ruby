@@ -1,0 +1,87 @@
+<div class="repertoire-container">
+  <%# Animowane kształty w tle %>
+  <div class="background-shapes">
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+    <div class="shape shape-3"></div>
+    <div class="shape shape-4"></div>
+  </div>
+
+  <%# Nagłówek repertuaru %>
+  <header class="repertoire-header">
+    <h1>Repertuar Kinowy</h1>
+    <p>Najlepsze hity filmowe w Twoim mieście</p>
+  </header>
+
+  <%# Pasek Nawigacji Datami %>
+  <div class="date-navigation">
+    <div class="dates-scroll-area" id="datesContainer">
+      <%# Daty zostaną wygenerowane przez JS w app/assets/javascripts/reportory.js %>
+    </div>
+  </div>
+
+  <%# Główny kontener na listę filmów %>
+  <div id="moviesContainer" class="movies-list">
+    <%# Loader wyświetlany podczas pobierania danych z API %>
+    <div style="text-align:center; padding: 40px; color: #cbd5e1;">
+      <i class="fas fa-circle-notch fa-spin fa-3x"></i>
+    </div>
+  </div>
+</div>
+
+<%# SZABLONY HTML (używane przez reportory.js) %>
+
+<%# Szablon karty daty w kalendarzu %>
+<template id="date-card-template">
+  <button class="date-card">
+    <span class="day-name"></span>
+    <span class="day-date"></span>
+  </button>
+</template>
+
+<%# Szablon karty filmu w repertuarze %>
+<template id="movie-card-template">
+  <article class="movie-card">
+    <div class="movie-poster">
+      <img src="" alt="" class="poster-img">
+      <div class="no-poster" style="display:none; height:100%; display:flex; align-items:center; justify-content:center; background:#eee; color:#999; flex-direction:column;">
+        <i class="fas fa-film fa-2x mb-2"></i> Brak okładki
+      </div>
+    </div>
+
+    <div class="movie-info">
+      <div class="header-row">
+        <h2 class="movie-title"></h2>
+        <span class="movie-duration"></span>
+      </div>
+
+      <span class="movie-genre"></span>
+      <p class="movie-description"></p>
+
+      <div class="showtimes-section">
+        <p class="showtimes-label">Dostępne godziny:</p>
+        <div class="showtimes-list">
+          <%# Tutaj JS wstawi przyciski godzin seansów %>
+        </div>
+      </div>
+    </div>
+  </article>
+</template>
+
+<%# Szablon przycisku godziny seansu %>
+<template id="time-btn-template">
+  <a href="#" class="time-btn">
+    <span class="time"></span>
+    <span class="hall"></span>
+  </a>
+</template>
+
+<%# Szablon informacji o braku filmów w wybranym dniu %>
+<template id="no-movies-template">
+  <div style="text-align: center; padding: 60px; background: white; border-radius: 16px; border: 2px dashed #e2e8f0;">
+    <i class="fas fa-calendar-times fa-3x" style="color: #cbd5e1; margin-bottom: 15px;"></i>
+    <h3 style="color: #475569; font-weight: 700; margin-bottom: 5px;">Brak seansów</h3>
+    <p style="color: #94a3b8;">Wybierz inny dzień z kalendarza.</p>
+  </div>
+</template>
+

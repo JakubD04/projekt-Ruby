@@ -1,0 +1,197 @@
+<div class="container user-dashboard-container">
+
+  <div class="user-header">
+    <h1>Witaj, <span class="highlight-text"><%= @user.name %></span></h1>
+  </div>
+
+  <% if flash[:alert] %>
+    <div class="user-msg error"><i class="fas fa-exclamation-circle"></i> <%= flash[:alert] %></div>
+  <% end %>
+  <% if flash[:notice] %>
+    <div class="user-msg success"><i class="fas fa-check-circle"></i> <%= flash[:notice] %></div>
+  <% end %>
+
+  <div class="user-grid">
+    <div class="user-card active" data-target="section-active">
+      <div class="icon"><i class="fas fa-ticket-alt"></i></div>
+      <h3>Aktywne Bilety</h3>
+      <p>Twoje nadchodzące seanse</p>
+    </div>
+    <div class="user-card" data-target="section-history">
+      <div class="icon"><i class="fas fa-history"></i></div>
+      <h3>Historia</h3>
+      <p>Archiwum zamówień</p>
+    </div>
+    <div class="user-card" data-target="section-cancelled">
+      <div class="icon"><i class="fas fa-ban"></i></div>
+      <h3>Odwołane</h3>
+      <p>Zwroty i anulacje</p>
+    </div>
+    <div class="user-card" data-target="section-password">
+      <div class="icon"><i class="fas fa-key"></i></div>
+      <h3>Bezpieczeństwo</h3>
+      <p>Zmień hasło</p>
+    </div>
+    <div class="user-card danger" data-target="section-delete">
+      <div class="icon"><i class="fas fa-trash-alt"></i></div>
+      <h3>Usuń Konto</h3>
+      <p>Strefa niebezpieczna</p>
+    </div>
+  </div>
+
+  <div class="content-wrapper">
+
+    <%# SEKCJA: AKTYWNE BILETY %>
+    <div id="section-active" class="content-section active">
+      <h2><i class="fas fa-ticket-alt"></i> Twoje aktywne bilety</h2>
+
+      <%# TUTAJ POPRAWKA: Używamy zmiennej z kontrolera %>
+      <% if @active_tickets.any? %>
+        <div class="tickets-list">
+          <% @active_tickets.each do |booking| %>
+            <div class="ticket-item">
+              <div class="ticket-img">
+                <% if booking.screening.movie.image_url.present? %>
+                  <%= image_tag booking.screening.movie.image_url, alt: booking.screening.movie.title %>
+                <% else %>
+                  <div style="width: 80px; height: 120px; background: #ddd; display: flex; align-items: center; justify-content: center;"><i class="fas fa-film"></i></div>
+                <% end %>
+              </div>
+              <div class="ticket-info">
+                <h3><%= booking.screening.movie.title %></h3>
+                <p>
+                  <i class="far fa-calendar"></i> <%= booking.screening.date.strftime("%d.%m.%Y") %> |
+                  <i class="far fa-clock"></i> <%= booking.screening.formatted_time %>
+                </p>
+                <p>
+                  <i class="fas fa-chair"></i> Miejsce: <strong><%= booking.seat_number %></strong> |
+                  Sala: <%= booking.screening.hall.name %>
+                </p>
+                <%# Wyświetlamy cenę obliczoną w kontrolerze %>
+                <p class="price-tag"><i class="fas fa-tag"></i> Cena: <%= number_to_currency(booking.price, unit: "PLN", format: "%n %u") %></p>
+              </div>
+              <div class="ticket-action">
+                <% if booking.status == 'paid' %>
+                  <span class="badge success">OPŁACONY</span>
+                <% else %>
+                  <span class="badge warning">ZAREZERWOWANY</span>
+                <% end %>
+
+                <%# Używamy ścieżki cancel_ticket_path zdefiniowanej w routes.rb %>
+
+                <%= button_to cancel_ticket_path(booking_id: booking.id),
+                              method: :post,
+                              class: "btn-return-ticket",
+                              # Usuwamy style inline dla czytelności kodu, ale możesz je zostawić
+                              style: "margin-top: 15px; background-color: #ef4444; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background 0.3s; display: flex; align-items: center; gap: 5px;",
+                              form: { data: { turbo: false, confirm: 'Czy na pewno chcesz zwrócić ten bilet?' } } do %>
+                  <i class="fas fa-undo"></i> Zwróć bilet
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      <% else %>
+        <div class="empty-state">
+          <p>Nie masz obecnie żadnych aktywnych biletów.</p>
+        </div>
+      <% end %>
+    </div>
+
+    <%# SEKCJA: HISTORIA %>
+    <div id="section-history" class="content-section">
+      <div class="history-header">
+        <h2><i class="fas fa-history"></i> Historia zakupów</h2>
+        <div class="total-spent">
+          <span>Łącznie wydano:</span>
+          <strong><%= number_to_currency(@total_history_spent, unit: "PLN", format: "%n %u") %></strong>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="user-table">
+          <thead>
+          <tr><th>Data zakupu</th><th>Film</th><th>Miejsce</th><th>Cena</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+          <% @history_tickets.each do |booking| %>
+            <tr>
+              <td><%= booking.created_at.strftime("%d.%m.%Y") %></td>
+              <td><%= booking.screening.movie.title %></td>
+              <td><%= booking.seat_number %></td>
+              <td><%= number_to_currency(booking.price, unit: "PLN", format: "%n %u") %></td>
+              <td><span class="badge gray">Zakończony</span></td>
+            </tr>
+          <% end %>
+          <% if @history_tickets.empty? %>
+            <tr><td colspan="5" class="text-center">Brak historii zakupów.</td></tr>
+          <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <%# SEKCJA: ODWOŁANE %>
+    <div id="section-cancelled" class="content-section">
+      <h2><i class="fas fa-ban"></i> Odwołane rezerwacje</h2>
+      <div class="table-responsive">
+        <table class="user-table">
+          <thead>
+          <tr><th>Data seansu</th><th>Film</th><th>Status</th><th>Kwota</th></tr>
+          </thead>
+          <tbody>
+          <% @cancelled_tickets.each do |booking| %>
+            <tr>
+              <td><%= booking.screening.date.strftime("%d.%m.%Y") %></td>
+              <td><%= booking.screening.movie.title %></td>
+              <td><span class="badge danger">Anulowany</span></td>
+              <td class="strikethrough"><%= number_to_currency(booking.price, unit: "PLN", format: "%n %u") %></td>
+            </tr>
+          <% end %>
+          <% if @cancelled_tickets.empty? %>
+            <tr><td colspan="4" class="text-center">Brak odwołanych biletów.</td></tr>
+          <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <%# SEKCJA: HASŁO %>
+    <div id="section-password" class="content-section">
+      <h2><i class="fas fa-key"></i> Zmiana hasła</h2>
+      <%= form_with url: change_password_path, method: :post, class: "user-form", local: true do |f| %>
+        <div class="form-group">
+          <label>Stare hasło</label>
+          <%= f.password_field :old_password, required: true %>
+        </div>
+        <div class="form-group">
+          <label>Nowe hasło</label>
+          <%= f.password_field :password, required: true %>
+        </div>
+        <div class="form-group">
+          <label>Powtórz nowe hasło</label>
+          <%= f.password_field :password_confirmation, required: true %>
+        </div>
+        <%= f.submit "Zatwierdź zmianę", class: "btn-main" %>
+      <% end %>
+    </div>
+
+    <%# SEKCJA: USUWANIE KONTA %>
+    <div id="section-delete" class="content-section">
+      <div class="danger-zone">
+        <h2><i class="fas fa-exclamation-triangle"></i> Usuwanie konta</h2>
+        <p>Ta operacja jest nieodwracalna.</p>
+        <%= form_with url: delete_account_path, method: :post, class: "user-form", local: true, onsubmit: "return confirm('Czy na pewno?');" do |f| %>
+          <div class="form-group">
+            <label>Wpisz hasło:</label>
+            <%= f.password_field :password, required: true %>
+          </div>
+          <%= f.submit "Usuń trwale moje konto", class: "btn-danger" %>
+        <% end %>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<%= javascript_include_tag "accountUser" %>

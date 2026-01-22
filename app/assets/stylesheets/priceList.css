@@ -1,0 +1,183 @@
+/* --- Zaktualizowany CSS do stylu logowania (Glassmorphism/Claymorphism) --- */
+
+/* Tło strony cennika */
+.price-page-wrapper {
+  background: linear-gradient(135deg, #E0C3FC 0%, #8EC5FC 100%);
+  color: #334155;
+}
+
+/* --- TŁO: ANIMOWANE KSZTAŁTY --- */
+.background-shapes {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.shape {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.15); /* Subtelny glassmorphism */
+  backdrop-filter: blur(5px);
+  border-radius: 50%;
+  transition: all 0.5s;
+  z-index: 0;
+}
+
+.shape-1 {
+  width: 200px;
+  height: 200px;
+  top: 5%;
+  left: -5%;
+  animation: floatShape 10s ease-in-out infinite alternate;
+}
+
+.shape-2 {
+  width: 150px;
+  height: 150px;
+  bottom: 10%;
+  right: 5%;
+  animation: floatShape 12s ease-in-out infinite reverse;
+  border-radius: 20%;
+}
+
+.shape-3 {
+  width: 300px;
+  height: 300px;
+  top: 70%;
+  left: 30%;
+  animation: floatShape 15s ease-in-out infinite alternate-reverse;
+}
+
+.shape-4 {
+  width: 100px;
+  height: 100px;
+  top: 25%;
+  right: 15%;
+  animation: floatShape 8s ease-in-out infinite alternate;
+  border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+}
+
+@keyframes floatShape {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  100% { transform: translate(20px, 30px) rotate(5deg); }
+}
+
+/* --- KARTY (Main Card) --- */
+.main-card {
+    /* Glassmorphism na kartach cenowych */
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.2); 
+    /* Dodajemy większy padding wewnątrz */
+    padding: 2rem; 
+}
+
+/* Nagłówki i sekcje */
+.price-section h2 {
+    font-weight: 800;
+    /* Używamy białego koloru z nowego stylu, który jest widoczny na tła gradientowego */
+    color: #ffffff; 
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    font-size: 2.25rem;
+}
+
+.marathon-section h2 {
+    color: #ffffff;
+    font-size: 2.25rem;
+    font-weight: 800;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* Alert o promocji */
+.price-alert {
+    /* Nadpisanie tła w .hbs klasami Tailwind (bg-indigo-500/bg-rose-500) */
+    background: #4f46e5;
+    color: white;
+    font-weight: bold;
+    /* Usuwamy pozycjonowanie absolutne ikon, które kolidowało z nowym stylem */
+    position: relative; 
+}
+
+.ticket-type {
+    /* Styl dropdown */
+    background-color: white;
+    border: 1px solid #cbd5e0;
+    padding: 0.5rem 1rem;
+    font-size: 0.9rem;
+    border-radius: 0.75rem;
+    color: #334155;
+    font-weight: 600;
+    outline: none;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.price-alert-main {
+    font-weight: bold;
+    font-size: 1.25rem; 
+    margin-bottom: 0.25rem;
+}
+
+.price-alert-sub {
+    font-weight: normal;
+    font-size: 0.875rem; 
+    opacity: 0.9;
+}
+
+/* Wiersze cen */
+.price-row {
+    background: #f8fafc; /* Jasne tło wiersza Claymorphism */
+    border-radius: 1.5rem;
+    padding: 1rem;
+    transition: all 0.3s;
+    /* Delikatny cień zewnętrzny, aby wiersze unosiły się na karcie */
+    box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+}
+
+.shadow-neu-out-sm {
+    /* Mały Claymorphism shadow dla wierszy */
+    box-shadow: 3px 3px 6px rgba(163, 177, 198, 0.4), -3px -3px 6px rgba(255, 255, 255, 0.6);
+}
+
+.price-title {
+    padding: 0; /* Tailwind obsługuje padding */
+    font-weight: 700;
+    color: #1e293b;
+}
+
+/* Badge (cena) */
+.price-badge {
+    background-color: #e5e7eb;
+    color: #374151;
+    font-weight: bold;
+    font-size: 1.125rem;
+    padding: 0.75rem 1.25rem;
+    border-radius: 9999px;
+    text-align: center;
+    box-shadow: inset 2px 2px 4px rgba(0,0,0,0.1), inset -2px -2px 4px rgba(255,255,255,0.8); /* Claymorphism inset */
+    cursor: pointer;
+}
+
+.price-badge.bg-indigo-500 {
+    /* Wybrany/aktywny badge */
+    background-color: #6366f1; /* Indigo 500 */
+    color: white;
+    box-shadow: 0 4px 10px rgba(99, 102, 241, 0.5); /* Mocniejszy cień dla aktywnego */
+}
+
+.price-badge.bg-rose-500 {
+    /* Wybrany/aktywny badge (Maraton) */
+    background-color: #f43f5e; /* Rose 500 */
+    color: white;
+    box-shadow: 0 4px 10px rgba(244, 63, 94, 0.5); 
+}
+
+/* Informacje dodatkowe */
+.price-info {
+  font-size: 0.9rem;
+  color: #4b5563;
+  /* Usuwamy górny border, bo jest w hbs */
+  padding-top: 1.5rem;
+}

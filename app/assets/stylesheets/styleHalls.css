@@ -1,0 +1,238 @@
+/* --- STYLE DLA ZARZĄDZANIA SALAMI (halls.hbs) --- */
+
+/* 1. KONTENER RAMY */
+.halls-manager-frame {
+    background: #f8fafc;
+    width: 100%;
+
+    min-height: 550px;
+
+
+    border-radius: 20px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+
+    display: flex;
+    flex-direction: column;
+    margin: 20px auto;
+    position: relative;
+}
+
+/* 2. MECHANIZM SLIDERA */
+#halls-viewsWrapper {
+    display: flex;
+    width: 200%;
+    height: 100%;
+    flex-grow: 1;
+    transition: transform 0.4s ease-in-out;
+}
+
+.halls-manager-frame.form-active #halls-viewsWrapper {
+    transform: translateX(-30%);
+}
+
+/* 3. PRZYCISKI */
+#backToHallsListBtn { display: none !important; }
+.halls-manager-frame.form-active #backToHallsListBtn { display: inline-flex !important; }
+.halls-manager-frame.form-active #addHallBtn { display: none !important; }
+
+
+/* 4. WIDOKI WEWNĘTRZNE */
+.manager-content, .form-content {
+    width: 50%;
+    height: 100%;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    padding: 0 30px;
+    overflow-y: auto;
+}
+
+#hallsManagerContainer .movies-table-container {
+    max-height: none;
+    flex-grow: 1;
+}
+
+#hallForm input[type="text"] {
+    color: #1e293b !important;
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    font-weight: 500;
+}
+
+
+/* --- EDYTOR SIATKI (NAPRAWIONE PRZEWIJANIE) --- */
+
+.hall-editor-wrapper {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    padding-top: 20px;
+    /* Usunięto overflow-hidden, żeby nie ucinało paska przewijania */
+    min-height: 0;
+}
+
+.editor-layout {
+    display: flex;
+    flex-grow: 1;
+    gap: 30px;
+    min-height: 400px;
+    overflow: hidden; /* Trzymamy overflow tutaj, żeby pasek był przy samej siatce */
+}
+
+/* PALETA */
+.editor-palette {
+    width: auto;
+    flex-shrink: 0;
+    padding-right: 20px;
+    border-right: 1px solid #e2e8f0;
+    overflow-y: auto; /* Paleta też może się przewijać jeśli ekran jest niski */
+}
+
+.tool-grid { display: flex; flex-direction: column; gap: 10px; }
+
+.tool-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: auto;
+    padding: 12px;
+    border: 2px solid #cbd5e1;
+    border-radius: 8px;
+    background: white;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+    color: #334155;
+}
+
+.tool-item:hover { background: #f1f5f9; border-color: #94a3b8; }
+
+.tool-item.active {
+    border-color: #6366f1;
+    background-color: #eef2ff;
+    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+}
+
+.tool-icon { font-size: 1.3rem; width: 24px; text-align: center; }
+.tool-seat-icon { color: #0d9488; }
+.tool-vip-icon { color: #7c3aed; }
+.tool-accessible-icon { color: #0284c7; }
+.tool-aisle { color: #64748b; }
+.tool-label { font-weight: 600; font-size: 0.95rem; }
+
+
+/* SIATKA - SEKCJA NAPRAWIONA */
+.editor-grid-area {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    /* align-items: center; <- USUNIĘTE, bo psuje przewijanie na małych ekranach */
+    overflow: hidden; /* Kontener trzymający scroll */
+    min-width: 0; /* Ważne dla flexboxa, żeby pozwolił dziecku się skurczyć/przewijać */
+}
+
+.grid-scroller {
+    overflow: auto;        /* Włączamy paski przewijania */
+    flex-grow: 1;
+    margin-top: 10px;
+    border: none;
+    background: transparent;
+    padding: 10px;
+    width: 100%;
+
+    /* ZMIANA: Zamiast flex, używamy block + text-align center */
+    /* To naprawia problem ucinania lewej strony na laptopach */
+    display: block;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.grid-20x20 {
+    /* ZMIANA: inline-grid pozwala na centrowanie przez text-align rodzica */
+    display: inline-grid;
+
+    grid-template-columns: 30px repeat(15, 30px);
+    grid-auto-rows: 30px;
+    gap: 4px;
+    background: #e2e8f0;
+    padding: 20px;
+    border-radius: 8px;
+
+    /* Resetujemy wyrównanie wewnątrz */
+    vertical-align: top;
+    text-align: left;
+}
+
+.grid-cell {
+    width: 30px;
+    height: 30px;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.1s ease-in-out;
+    position: relative;
+}
+
+/* NUMERACJA RZĘDÓW */
+.row-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    color: #64748b;
+    font-size: 0.85rem;
+    user-select: none;
+}
+
+/* PODŚWIETLANIE HOVER */
+.grid-cell:hover,
+.grid-cell.couch-hover {
+    border-color: #64748b !important;
+    background-color: #ffffff !important;
+}
+
+.grid-cell:hover i,
+.grid-cell.couch-hover i,
+.grid-cell:hover .couch-icon-wrapper i,
+.grid-cell.couch-hover .couch-icon-wrapper i {
+    color: #475569 !important;
+    opacity: 1;
+}
+
+.grid-cell i {
+    pointer-events: none;
+    transition: color 0.1s;
+}
+
+/* TYPY SIEDZEŃ */
+.cell-type-0 { background-color: #ffffff; border-color: #e2e8f0; }
+.cell-type-1 { background-color: #14b8a6; border-color: #0d9488; color: white; box-shadow: 0 2px 0 #0f766e; }
+.cell-type-2 { background-color: #8b5cf6; border-color: #7c3aed; color: white; box-shadow: 0 2px 0 #6d28d9; z-index: 5; border-top-right-radius: 0; border-bottom-right-radius: 0; border-right: none; margin-right: -4px; width: 34px; }
+.cell-type-5 { background-color: #8b5cf6; border-color: #7c3aed; color: white; box-shadow: 0 2px 0 #6d28d9; border-top-left-radius: 0; border-bottom-left-radius: 0; border-left: none; }
+.cell-type-3 { background-color: #0ea5e9; border-color: #0284c7; color: white; box-shadow: 0 2px 0 #0369a1; }
+
+.couch-icon-wrapper {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    transform: translateY(-50%);
+    width: 64px;
+    text-align: center;
+    pointer-events: none;
+}
+.couch-icon-wrapper i { font-size: 20px; }
+
+/* STOPKA */
+.form-footer {
+    margin-top: auto;
+    padding: 20px 30px;
+    background: white;
+    border-top: 1px solid #e2e8f0;
+    flex-shrink: 0;
+    z-index: 10;
+}

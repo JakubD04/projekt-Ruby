@@ -1,0 +1,468 @@
+<div class="admin-dashboard-wrapper">
+  <div class="admin-header">
+    <h1 class="dashboard-title">Panel Administracyjny</h1>
+  </div>
+
+  <div class="admin-card-container">
+
+    <div class="admin-card movies-card" id="openMoviesManager" style="cursor: pointer;">
+      <i class="fas fa-film card-icon"></i>
+      <h2 class="card-title">Filmy</h2>
+    </div>
+
+    <div class="admin-card showtimes-card" id="openScreeningsManager" style="cursor: pointer;">
+      <i class="fas fa-calendar-alt card-icon"></i>
+      <h2 class="card-title">Seanse</h2>
+    </div>
+
+    <div class="admin-card reservations-card" id="openBookingsManager" style="cursor: pointer;">
+      <i class="fas fa-ticket-alt card-icon"></i>
+      <h2 class="card-title">Bilety</h2>
+    </div>
+
+    <%= link_to admin_halls_list_path, class: "admin-card halls-card" do %>
+      <i class="fas fa-couch card-icon"></i>
+      <h2 class="card-title">Sale</h2>
+    <% end %>
+
+    <div class="admin-card users-card" id="openUsersManager" style="cursor: pointer;">
+      <i class="fas fa-users card-icon"></i>
+      <h2 class="card-title">Użytkownicy</h2>
+    </div>
+
+    <%= link_to admin_stats_path, class: "admin-card stats-card" do %>
+      <i class="fas fa-chart-line card-icon"></i>
+      <h2 class="card-title">Statystyki</h2>
+    <% end %>
+  </div>
+</div>
+
+<%# MODAL: ZARZĄDZANIE FILMAMI %>
+<div id="moviesManagerOverlay" class="manager-overlay">
+  <div class="manager-container" id="movieManagerContainer">
+    <div class="manager-header">
+      <h2 id="managerTitle" class="text-2xl font-bold text-slate-700">Zarządzanie Filmami</h2>
+      <div class="manager-actions">
+        <%# Usunęliśmy stąd przycisk Wróć, bo będzie na dole formularza %>
+        <button id="addMovieBtn" class="action-btn add-btn"><i class="fas fa-plus"></i> Dodaj Film</button>
+        <button id="closeManagerBtn" class="close-manager-btn">&times;</button>
+      </div>
+    </div>
+    <div class="views-wrapper" id="viewsWrapper">
+      <div class="manager-content" id="moviesListContent">
+        <div class="movies-table-container">
+          <table class="admin-table">
+            <thead>
+            <tr>
+              <th>ID</th><th>Obraz</th><th>Tytuł</th><th>Czas</th><th>Premiera</th><th>Koniec</th><th>Opis</th><th>Akcje</th>
+            </tr>
+            </thead>
+            <tbody>
+            <% @movies.each do |movie| %>
+              <tr>
+                <td>#<%= movie.id %></td>
+                <td>
+                  <% if movie.image_url.present? %>
+                    <%= image_tag movie.image_url, class: "table-img" %>
+                  <% else %>
+                    <span class="text-gray-400">Brak</span>
+                  <% end %>
+                </td>
+                <td class="font-bold"><%= movie.title %></td>
+                <td><%= movie.duration %> min</td>
+                <td><%= movie.release_date&.strftime("%d.%m.%Y") %></td>
+                <td><%= movie.end_date&.strftime("%d.%m.%Y") %></td>
+                <td class="text-sm text-gray-600"><%= truncate(movie.description, length: 40) %></td>
+                <td>
+                  <div class="action-buttons">
+                    <button class="btn-icon edit edit-movie-btn"
+                            data-id="<%= movie.id %>"
+                            data-title="<%= movie.title %>"
+                            data-description="<%= movie.description %>"
+                            data-duration="<%= movie.duration %>"
+                            data-release-date="<%= movie.release_date %>"
+                            data-end-date="<%= movie.end_date %>"
+                            data-image-url="<%= movie.image_url %>"
+                            data-youtube-link="<%= movie.youtube_link %>">
+                      <i class="fas fa-edit"></i>
+                    </button>
+                    <%= button_to admin_movie_path(movie), method: :delete, form: { onsubmit: "return confirm('Usunąć film?');" }, class: "btn-icon delete" do %>
+                      <i class="fas fa-trash"></i>
+                    <% end %>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <%# Formularz dodawania/edycji filmu %>
+      <div class="form-content" id="movieFormContent">
+        <div class="form-wrapper">
+          <%= form_with url: admin_movies_path, id: "movieForm", class: "flex flex-col flex-grow", local: true do |f| %>
+            <input type="hidden" name="id" id="movieId">
+            <div class="form-grid overflow-y-auto flex-grow pr-4 mb-4">
+              <div class="form-group full-width"><label>Tytuł Filmu</label><input type="text" name="movie[title]" id="inputTitle" required></div>
+              <div class="form-group"><label>Premiera</label><input type="date" name="movie[release_date]" id="inputReleaseDate" required></div>
+              <div class="form-group"><label>Koniec emisji</label><input type="date" name="movie[end_date]" id="inputEndDate"></div>
+              <div class="form-group"><label>Czas (min)</label><input type="number" name="movie[duration]" id="inputDuration" placeholder="120"></div>
+              <div class="form-group full-width"><label>Link do obrazka</label><input type="text" name="movie[image_url]" id="inputImageUrl"></div>
+              <div class="form-group full-width"><label>Link YouTube</label><input type="text" name="movie[youtube_link]" id="inputYoutube"></div>
+              <div class="form-group full-width"><label>Opis</label><textarea name="movie[description]" id="inputDescription" rows="4"></textarea></div>
+            </div>
+
+            <%# --- NOWA SEKJA PRZYCISKÓW --- %>
+            <div class="form-footer" style="display: flex; gap: 10px; justify-content: flex-end;">
+              <button type="button" id="cancelMovieFormBtn" class="btn-save" style="background-color: #94a3b8; border: none;">Wróć</button>
+              <button type="submit" class="btn-save">Zapisz</button>
+            </div>
+            <%# ----------------------------- %>
+
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%# MODAL: ZARZĄDZANIE UŻYTKOWNIKAMI %>
+<div id="usersManagerOverlay" class="manager-overlay">
+  <div class="manager-container" id="userManagerContainer">
+    <div class="manager-header">
+      <h2 id="user-managerTitle" class="text-2xl font-bold text-slate-700">Zarządzanie Użytkownikami</h2>
+      <div class="manager-actions">
+        <button id="addUserBtn" class="action-btn add-btn"><i class="fas fa-plus"></i> Dodaj Użytkownika</button>
+        <button id="closeUserManagerBtn" class="close-manager-btn">&times;</button>
+      </div>
+    </div>
+
+    <div class="views-wrapper" id="user-viewsWrapper">
+      <%# WIDOK TABELI %>
+      <div class="manager-content" id="usersListContent">
+        <div class="filters-bar">
+          <div class="filter-group">
+            <label>Rola:</label>
+            <select id="filterUserRole" class="clay-input p-2 rounded-xl">
+              <option value="all">Wszyscy</option>
+              <option value="user">Użytkownik</option>
+              <option value="employee">Pracownik</option>
+              <option value="admin">Administrator</option>
+            </select>
+          </div>
+          <button id="resetUserFiltersBtn" class="filter-reset-btn"><i class="fas fa-undo"></i> Reset</button>
+        </div>
+
+        <div class="movies-table-container">
+          <table class="admin-table">
+            <thead>
+            <tr>
+              <th>ID</th><th>Nazwa</th><th>Email</th><th>Rola</th><th>Utworzono</th><th>Akcje</th>
+            </tr>
+            </thead>
+            <tbody>
+            <% @users.each do |user| %>
+              <tr class="user-row" data-role="<%= user.role %>">
+                <td>#<%= user.id %></td>
+                <td class="font-bold"><%= user.name %></td>
+                <td><%= user.email %></td>
+                <td>
+                  <% case user.role %>
+                  <% when 'admin' %>
+                    <span class="font-bold text-red-600">Administrator</span>
+                  <% when 'employee' %>
+                    <span class="font-bold text-blue-600">Pracownik</span>
+                  <% else %>
+                    <span class="text-slate-600">Użytkownik</span>
+                  <% end %>
+                </td>
+                <td><%= user.created_at.strftime("%d.%m.%Y") %></td>
+                <td>
+                  <div class="action-buttons">
+                    <button class="btn-icon edit edit-user-btn"
+                            data-id="<%= user.id %>"
+                            data-name="<%= user.name %>"
+                            data-email="<%= user.email %>"
+                            data-role="<%= user.role %>">
+                      <i class="fas fa-edit"></i>
+                    </button>
+                    <%= button_to admin_user_path(user), method: :delete, form: { onsubmit: "return confirm('Usunąć użytkownika?');" }, class: "btn-icon delete" do %>
+                      <i class="fas fa-trash"></i>
+                    <% end %>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <%# WIDOK FORMULARZA (NOWY) %>
+      <div class="form-content" id="userFormContent">
+        <div class="form-wrapper">
+          <%= form_with url: admin_users_path, id: "userForm", class: "flex flex-col flex-grow", local: true do |f| %>
+            <input type="hidden" name="id" id="userId">
+
+            <div class="form-grid overflow-y-auto flex-grow pr-4 mb-4">
+              <div class="form-group full-width">
+                <label>Imię i Nazwisko</label>
+                <input type="text" name="user[name]" id="inputUserName" required class="clay-input w-full p-3 rounded-xl">
+              </div>
+
+              <div class="form-group full-width">
+                <label>Adres Email</label>
+                <input type="email" name="user[email]" id="inputUserEmail" required class="clay-input w-full p-3 rounded-xl">
+              </div>
+
+              <div class="form-group full-width">
+                <label>Rola</label>
+                <select name="user[role]" id="inputUserRole" required class="clay-input w-full p-3 rounded-xl">
+                  <option value="user">Użytkownik</option>
+                  <option value="employee">Pracownik</option>
+                  <option value="admin">Administrator</option>
+                </select>
+              </div>
+
+              <div class="form-group full-width">
+                <label>Hasło <span class="text-xs text-gray-500 font-normal">(zostaw puste przy edycji, aby nie zmieniać)</span></label>
+                <input type="password" name="user[password]" id="inputUserPassword" placeholder="Minimum 6 znaków" class="clay-input w-full p-3 rounded-xl">
+              </div>
+            </div>
+
+            <div class="form-footer" style="display: flex; gap: 10px; justify-content: flex-end;">
+              <button type="button" id="cancelUserFormBtn" class="btn-save" style="background-color: #94a3b8; border: none;">Wróć</button>
+              <button type="submit" class="btn-save">Zapisz</button>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%# MODAL: ZARZĄDZANIE SEANSAMI (SCREENINGS) %>
+<div id="screeningsManagerOverlay" class="manager-overlay">
+  <div class="manager-container" id="screeningsManagerContainer">
+    <div class="manager-header">
+      <h2 id="screenings-managerTitle" class="text-2xl font-bold text-slate-700">Zarządzanie Seansami</h2>
+      <div class="manager-actions">
+        <button id="addScreeningBtn" class="action-btn add-btn"><i class="fas fa-plus"></i> Dodaj Seans</button>
+        <button id="closeScreeningsManagerBtn" class="close-manager-btn">&times;</button>
+      </div>
+    </div>
+
+    <div class="views-wrapper" id="screenings-viewsWrapper">
+      <%# WIDOK TABELI %>
+      <div class="manager-content" id="screeningsListContent">
+        <div class="movies-table-container">
+          <table class="admin-table">
+            <thead>
+            <tr>
+              <th>ID</th><th>Film</th><th>Sala</th><th>Data</th><th>Godzina</th><th>Akcje</th>
+            </tr>
+            </thead>
+            <tbody>
+            <% @screenings.each do |screening| %>
+              <tr class="screening-row <%= 'opacity-50 bg-red-50' if screening.cancelled %>">
+                <td>#<%= screening.id %></td>
+                <td class="font-bold"><%= screening.movie.title %></td>
+                <td><%= screening.hall.name %></td>
+                <td><%= screening.date.strftime("%d.%m.%Y") %></td>
+                <td><%= screening.formatted_time %></td>
+                <td>
+                  <div class="action-buttons">
+                    <%# TUTAJ DODAŁEM WSZYSTKIE POTRZEBNE DANE DO EDYCJI %>
+                    <button class="btn-icon edit edit-screening-btn"
+                            data-id="<%= screening.id %>"
+                            data-movie-id="<%= screening.movie_id %>"
+                            data-hall-id="<%= screening.hall_id %>"
+                            data-date="<%= screening.date %>"
+                            data-time="<%= screening.time.strftime('%H:%M') %>">
+                      <i class="fas fa-edit"></i>
+                    </button>
+                    <%= button_to admin_screening_path(screening), method: :delete, form: { onsubmit: "return confirm('Usunąć ten seans?');" }, class: "btn-icon delete" do %>
+                      <i class="fas fa-trash"></i>
+                    <% end %>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <%# WIDOK FORMULARZA (NOWY) %>
+      <div class="form-content" id="screeningFormContent">
+        <div class="form-wrapper">
+          <%= form_with url: admin_screenings_path, id: "screeningForm", class: "flex flex-col flex-grow", local: true do |f| %>
+            <input type="hidden" name="id" id="screeningId">
+
+            <div class="form-grid overflow-y-auto flex-grow pr-4 mb-4">
+
+              <div class="form-group full-width">
+                <label>Wybierz Film</label>
+                <select name="screening[movie_id]" id="inputScreeningMovie" required class="clay-input w-full p-3 rounded-xl">
+                  <option value="" disabled selected>-- Wybierz film --</option>
+                  <% @movies.each do |m| %>
+                    <option value="<%= m.id %>"><%= m.title %></option>
+                  <% end %>
+                </select>
+              </div>
+
+              <div class="form-group full-width">
+                <label>Wybierz Salę</label>
+                <select name="screening[hall_id]" id="inputScreeningHall" required class="clay-input w-full p-3 rounded-xl">
+                  <option value="" disabled selected>-- Wybierz salę --</option>
+                  <% @halls.each do |h| %>
+                    <option value="<%= h.id %>"><%= h.name %> (<%= h.seats %> miejsc)</option>
+                  <% end %>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>Data</label>
+                <input type="date" name="screening[date]" id="inputScreeningDate" required class="clay-input w-full p-3 rounded-xl">
+              </div>
+
+              <div class="form-group">
+                <label>Godzina</label>
+                <input type="time" name="screening[time]" id="inputScreeningTime" required class="clay-input w-full p-3 rounded-xl">
+              </div>
+
+            </div>
+
+            <div class="form-footer" style="display: flex; gap: 10px; justify-content: flex-end;">
+              <button type="button" id="cancelScreeningFormBtn" class="btn-save" style="background-color: #94a3b8; border: none;">Wróć</button>
+              <button type="submit" class="btn-save">Zapisz</button>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%# MODAL: ZARZĄDZANIE BILETAMI %>
+<div id="bookingsManagerOverlay" class="manager-overlay">
+  <div class="manager-container" id="bookingsManagerContainer">
+    <div class="manager-header">
+      <h2 id="bookings-managerTitle" class="text-2xl font-bold text-slate-700">Zarządzanie Biletami</h2>
+      <div class="manager-actions">
+        <button id="addBookingBtn" class="action-btn add-btn"><i class="fas fa-plus"></i> Dodaj Bilet</button>
+        <button id="closeBookingsManagerBtn" class="close-manager-btn">&times;</button>
+      </div>
+    </div>
+
+    <div class="views-wrapper" id="bookings-viewsWrapper">
+      <%# WIDOK TABELI %>
+      <div class="manager-content" id="bookingsListContent">
+        <div class="movies-table-container">
+          <table class="admin-table">
+            <thead>
+            <tr>
+              <th>ID</th><th>Użytkownik</th><th>Film</th><th>Data</th><th>Miejsce</th><th>Status</th><th>Akcje</th>
+            </tr>
+            </thead>
+            <tbody>
+            <% @bookings.each do |booking| %>
+              <tr>
+                <td>#<%= booking.id %></td>
+                <td class="font-bold"><%= booking.user.email %></td>
+                <td><%= booking.screening.movie.title %></td>
+                <td class="text-sm">
+                  <%= booking.screening.date.strftime("%d.%m.%Y") %><br>
+                  <%= booking.screening.formatted_time %>
+                </td>
+                <td class="font-bold text-blue-600"><%= booking.seat_number %></td>
+                <td>
+                  <% status_color = case booking.status
+                                    when 'paid' then 'text-green-600'
+                                    when 'cancelled' then 'text-red-600'
+                                    when 'booked' then 'text-yellow-600'
+                                    else 'text-gray-600' end %>
+                  <span class="<%= status_color %> font-bold"><%= booking.status.capitalize %></span>
+                </td>
+                <td>
+                  <div class="action-buttons">
+                    <button class="btn-icon edit edit-booking-btn"
+                            data-id="<%= booking.id %>"
+                            data-user-id="<%= booking.user_id %>"
+                            data-screening-id="<%= booking.screening_id %>"
+                            data-seat-number="<%= booking.seat_number %>"
+                            data-status="<%= booking.status %>">
+                      <i class="fas fa-edit"></i>
+                    </button>
+                    <%= button_to admin_booking_path(booking), method: :delete, form: { onsubmit: "return confirm('Usunąć bilet?');" }, class: "btn-icon delete" do %>
+                      <i class="fas fa-trash"></i>
+                    <% end %>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <%# WIDOK FORMULARZA %>
+      <div class="form-content" id="bookingFormContent">
+        <div class="form-wrapper">
+          <%= form_with url: admin_bookings_path, id: "bookingForm", class: "flex flex-col flex-grow", local: true do |f| %>
+            <input type="hidden" name="id" id="bookingId">
+
+            <div class="form-grid overflow-y-auto flex-grow pr-4 mb-4">
+
+              <div class="form-group full-width">
+                <label>Użytkownik</label>
+                <select name="booking[user_id]" id="inputBookingUser" required class="clay-input w-full p-3 rounded-xl">
+                  <option value="" disabled selected>-- Wybierz użytkownika --</option>
+                  <% @users.each do |u| %>
+                    <option value="<%= u.id %>"><%= u.email %> (<%= u.name %>)</option>
+                  <% end %>
+                </select>
+              </div>
+
+              <div class="form-group full-width">
+                <label>Seans</label>
+                <select name="booking[screening_id]" id="inputBookingScreening" required class="clay-input w-full p-3 rounded-xl">
+                  <option value="" disabled selected>-- Wybierz seans --</option>
+                  <% @screenings.each do |s| %>
+                    <option value="<%= s.id %>">
+                      <%= s.movie.title %> | <%= s.date.strftime("%d.%m") %> <%= s.formatted_time %> | <%= s.hall.name %>
+                    </option>
+                  <% end %>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>Numer Miejsca</label>
+                <input type="text" name="booking[seat_number]" id="inputBookingSeat" placeholder="np. R5-S10" required class="clay-input w-full p-3 rounded-xl">
+              </div>
+
+              <div class="form-group">
+                <label>Status</label>
+                <select name="booking[status]" id="inputBookingStatus" required class="clay-input w-full p-3 rounded-xl">
+                  <option value="paid">Opłacony (Paid)</option>
+                  <option value="booked">Zarezerwowany (Booked)</option>
+                  <option value="cancelled">Anulowany (Cancelled)</option>
+                  <option value="returned">Zwrócony (Returned)</option>
+                </select>
+              </div>
+
+            </div>
+
+            <div class="form-footer" style="display: flex; gap: 10px; justify-content: flex-end;">
+              <button type="button" id="cancelBookingFormBtn" class="btn-save" style="background-color: #94a3b8; border: none;">Wróć</button>
+              <button type="submit" class="btn-save">Zapisz</button>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%= javascript_include_tag "adminPanel" %>

@@ -1,0 +1,107 @@
+<div class="booking-container">
+  <header class="movie-info">
+
+    <div class="movie-header-content">
+      <%# Powrót do poprzedniej strony %>
+      <a href="javascript:history.back()" class="btn-back-white">
+        <i class="fas fa-arrow-left"></i> Wróć
+      </a>
+
+      <% if @screening.movie.image_url.present? %>
+        <%= image_tag @screening.movie.image_url, alt: @screening.movie.title, class: "header-poster" %>
+      <% end %>
+
+      <div class="header-text">
+        <h1><%= @screening.movie.title %></h1>
+        <p>
+          <i class="fas fa-calendar-alt"></i> <%= @screening.date.strftime("%d.%m.%Y") %>
+          &nbsp;|&nbsp;
+          <i class="far fa-clock"></i> <%= @screening.formatted_time %>
+        </p>
+        <p>Sala: <strong><%= @screening.hall.name %></strong></p>
+      </div>
+    </div>
+  </header>
+
+  <ul class="showcase">
+    <li>
+      <div class="legend-seat available"></div>
+      <small>Wolne</small>
+    </li>
+    <li>
+      <div class="legend-seat selected"></div>
+      <small>Wybrane</small>
+    </li>
+    <li>
+      <div class="legend-seat occupied"></div>
+      <small>Zajęte</small>
+    </li>
+    <li>
+      <div class="legend-seat vip"></div>
+      <small>Kanapa</small>
+    </li>
+  </ul>
+
+  <div class="screen-container">
+    <div class="screen"></div>
+    <p class="screen-text">EKRAN</p>
+  </div>
+
+  <div class="theater-container">
+    <%# Mapa miejsc generowana dynamicznie przez JS w app/assets/javascripts/chooseSeat.js %>
+    <div id="seat-map" class="seat-grid">
+    </div>
+  </div>
+
+  <div class="summary-panel">
+    <div class="selected-seats-container">
+      <h3>Wybrane bilety:</h3>
+      <ul id="selected-seats-list">
+        <li class="empty-list-msg">Nie wybrano jeszcze miejsc</li>
+      </ul>
+    </div>
+    <hr style="border-color: #444; margin: 15px 0;">
+
+    <p class="text">
+      Łącznie: <span id="count">0</span> miejsc za <span id="total">0.00</span> PLN
+    </p>
+
+    <%# Ukryte pola przesyłające dane do kontrolera BookingsController %>
+    <input type="hidden" name="screeningId" id="screening-id" value="<%= @screening.id %>">
+    <input type="hidden" name="selectedSeats" id="selected-seats-input">
+
+    <button type="button" id="checkout-btn" class="btn-checkout" disabled>Dalej: Podsumowanie</button>
+  </div>
+</div>
+
+<%# MODAL POTWIERDZENIA %>
+<div id="confirmation-modal" class="modal-overlay hidden">
+  <div class="modal-content">
+    <h2>Potwierdzenie rezerwacji</h2>
+    <p>Czy na pewno chcesz zarezerwować wybrane miejsca?</p>
+
+    <div id="modal-seats-summary" class="modal-summary">
+    </div>
+
+    <p class="modal-total">Łącznie do zapłaty: <span id="modal-total-price">0.00</span> PLN</p>
+
+    <div class="modal-actions">
+      <button id="confirm-booking-btn" class="btn-confirm">TAK, REZERWUJĘ</button>
+      <button id="cancel-booking-btn" class="btn-cancel">ANULUJ</button>
+    </div>
+  </div>
+</div>
+
+<script>
+    // Bezpieczne przekazanie danych z Ruby do JavaScriptu
+    window.screeningData = {
+        layout: <%= raw @screening.hall.layout %>,
+        bookedSeats: <%= raw @booked_seats.to_json %>,
+        priceStandard: 25.00,
+        priceWheel: 20.00,
+        priceVip: 40.00
+    };
+</script>
+
+<%# Załadowanie pliku JS z app/assets/javascripts/chooseSeat.js %>
+<%= javascript_include_tag 'chooseSeat' %>

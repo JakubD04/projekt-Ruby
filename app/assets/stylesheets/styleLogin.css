@@ -1,0 +1,123 @@
+/* --- TŁO: Pastelowy gradient "Dreamy Purple/Blue" --- */
+.login-page-wrapper {
+    /* Nadpisanie tła z main.hbs */
+    background: linear-gradient(135deg, #E0C3FC 0%, #8EC5FC 100%);
+    color: #334155;
+    overflow: hidden; 
+    position: relative;
+    /* Usuń defaultowe tło z body, bo jest w login-page-wrapper */
+    min-height: 100vh;
+}
+/* Używanie fontu Inter, który jest już załadowany w main.hbs */
+
+/* --- FLOATING ICONS (Glass effect) --- */
+.float-icon {
+    position: absolute;
+    z-index: 0;
+    background: rgba(255, 255, 255, 0.25); /* Półprzezroczyste */
+    backdrop-filter: blur(10px);
+    /* Zwiększony cień na pływających elementach */
+    box-shadow: 0 12px 24px 0 rgba(31, 38, 135, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.18) inset;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #ffffff; /* Białe ikony dla kontrastu na kolorowym tle */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.5s;
+}
+
+/* Animacja dla pływających elementów */
+@keyframes float1 {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    50% { transform: translate(20px, -30px) rotate(6deg); }
+}
+@keyframes float2 {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    50% { transform: translate(-25px, 25px) rotate(-6deg); }
+}
+@keyframes float3 {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(15px, 15px) scale(1.05); }
+}
+
+.animate-float-1 { animation: float1 8s ease-in-out infinite; }
+.animate-float-2 { animation: float2 10s ease-in-out infinite; }
+.animate-float-3 { animation: float3 12s ease-in-out infinite; }
+
+
+/* --- MAIN CARD (Glassmorphism + Strong Shadow) --- */
+.main-card {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    /* MOCNIEJSZY CIEŃ RZUCONY ZA KARTĄ */
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.5) inset;
+}
+
+.shadow-neu-out {
+    /* Claymorphism shadow */
+    box-shadow: 8px 8px 16px rgba(163, 177, 198, 0.6), -8px -8px 16px rgba(255, 255, 255, 0.5);
+}
+
+/* --- INPUTS (Claymorphism) --- */
+.clay-input {
+    background: #f1f5f9;
+    box-shadow: inset 3px 3px 6px #cbd5e1, inset -3px -3px 6px #ffffff;
+    border: none;
+    transition: all 0.3s ease;
+}
+
+.clay-input:focus {
+    background: #ffffff;
+    box-shadow: inset 4px 4px 8px #cbd5e1, inset -4px -4px 8px #ffffff, 0 0 0 2px #8EC5FC;
+    color: #6366f1;
+    outline: none;
+}
+
+.clay-input::placeholder {
+    color: #94a3b8;
+}
+
+/* --- BUTTONS --- */
+.btn-press:active {
+    transform: scale(0.96);
+    box-shadow: inset 4px 4px 8px rgba(0,0,0,0.2);
+}
+
+/* Usuwam stare style do hasła bo to jest teraz obsługiwane w JS i CSS jest niepotrzebne
+.password-input.password-hidden {
+  -webkit-text-security: disc;
+  letter-spacing: 0.2ch;
+} 
+*/
+
+
+/* --- VIEW TRANSITIONS --- */
+.view-container {
+    display: grid;
+    grid-template-areas: "content";
+    width: 100%;
+}
+
+.view-content {
+    grid-area: content;
+    transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    backface-visibility: hidden;
+}
+
+.view-active {
+    opacity: 1;
+    transform: translateX(0) scale(1) rotateY(0deg);
+}
+
+.view-hidden-left {
+    transform: translateX(-120%) scale(0.9) rotateY(20deg);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.view-hidden-right {
+    transform: translateX(120%) scale(0.9) rotateY(-20deg);
+    opacity: 0;
+    pointer-events: none;
+}

@@ -1,0 +1,197 @@
+<div class="admin-dashboard-wrapper">
+  <div class="admin-header" style="text-align: left;">
+    <%= link_to admin_path, class: "action-btn back-btn", style: "margin-bottom: 20px;" do %>
+      <i class="fas fa-arrow-left"></i> Wróć do Dashboardu
+    <% end %>
+    <h1 class="dashboard-title"><%= @title %></h1>
+  </div>
+
+  <div class="halls-manager-frame" id="hallsManagerContainer">
+
+    <div class="manager-header">
+      <h2 id="halls-managerTitle" class="text-2xl font-bold text-slate-700">Lista Sal</h2>
+
+      <div class="manager-actions">
+        <button type="button" id="backToHallsListBtn" class="action-btn back-btn hidden" style="background: #cbd5e1; color: #333; margin-right: 10px;">
+          <i class="fas fa-arrow-left"></i> Wróć do Listy
+        </button>
+
+        <button type="button" id="addHallBtn" class="action-btn add-btn">
+          <i class="fas fa-plus"></i> Dodaj Salę
+        </button>
+      </div>
+    </div>
+
+    <div class="views-wrapper" id="halls-viewsWrapper">
+
+      <%# WIDOK: LISTA SAL %>
+      <div class="manager-content" id="hallsListContent">
+        <div class="movies-table-container">
+          <table class="admin-table">
+            <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nazwa Sali</th>
+              <th>Ilość Miejsc</th>
+              <th>Utworzono</th>
+              <th style="min-width: 150px;">Akcje</th>
+            </tr>
+            </thead>
+            <tbody>
+            <% @halls.each do |hall| %>
+              <tr>
+                <td>#<%= hall.id %></td>
+                <td class="font-bold text-blue-600"><%= hall.name %></td>
+                <td class="font-bold"><%= hall.seats %></td>
+                <td><%= hall.created_at.strftime("%d.%m.%Y") %></td>
+                <td>
+                  <div class="action-buttons">
+                    <%# Przycisk edycji - przekazuje dane układu jako JSON %>
+                    <button type="button" class="btn-icon edit edit-hall-btn"
+                            data-id="<%= hall.id %>"
+                            data-name="<%= hall.name %>"
+                            data-seats="<%= hall.seats %>"
+                            data-layout-data="<%= hall.layout_data %>">
+                      <i class="fas fa-edit"></i>
+                    </button>
+
+                    <%= button_to admin_hall_path(hall),
+                                  method: :delete,
+                                  form: { onsubmit: "return confirm('Czy na pewno chcesz usunąć tę salę? Wszystkie powiązane seanse zostaną usunięte!');", style: "display:inline;" },
+                                  class: "btn-icon delete" do %>
+                      <i class="fas fa-trash"></i>
+                    <% end %>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <%# WIDOK: FORMULARZ I EDYTOR SIATKI SALI %>
+      <div class="form-content" id="hallFormContent">
+        <div class="form-wrapper">
+          <%= form_with url: admin_halls_path, method: :post, id: "hallForm", class: "flex flex-col flex-grow", local: true do |f| %>
+            <input type="hidden" name="id" id="hallId">
+
+            <div class="form-grid overflow-y-visible">
+              <div class="form-group full-width mb-3">
+                <label>Nazwa Sali</label>
+                <input type="text" name="hall[name]" id="inputHallName" required placeholder="np. Sala IMAX" class="clay-input w-full p-3 rounded-xl">
+              </div>
+            </div>
+
+            <div class="hall-editor-wrapper flex-grow">
+              <div class="editor-layout">
+
+                <%# PALETA NARZĘDZI %>
+                <div class="editor-palette">
+                  <h3 class="text-lg font-bold mb-4 text-slate-700">Narzędzia</h3>
+                  <p class="text-sm text-gray-500 mb-6">Wybierz typ miejsca i kliknij na siatce.</p>
+
+                  <button type="button" id="hall-tool-reset" data-type="0" class="tool-item active mb-4">
+                    <i class="fas fa-eraser tool-icon tool-aisle"></i>
+                    <span class="tool-label">Gumka / Przejście</span>
+                  </button>
+
+                  <hr class="mb-4">
+
+                  <div class="tool-grid">
+                    <button type="button" id="hall-tool-seat" data-type="1" class="tool-item">
+                      <i class="fas fa-couch tool-icon tool-seat-icon"></i>
+                      <span class="tool-label">Fotel (1 os.)</span>
+                    </button>
+
+                    <button type="button" id="hall-tool-vip" data-type="2" class="tool-item">
+                      <i class="fas fa-couch tool-icon tool-vip-icon"></i>
+                      <span class="tool-label">Kanapa (2 os.)</span>
+                    </button>
+
+                    <button type="button" id="hall-tool-wheelchair" data-type="3" class="tool-item">
+                      <i class="fas fa-wheelchair tool-icon tool-accessible-icon"></i>
+                      <span class="tool-label">Inwalidzkie</span>
+                    </button>
+                  </div>
+                </div>
+
+                <%# OBSZAR SIATKI KINA %>
+                <div class="editor-grid-area">
+                  <div class="grid-controls mb-4">
+                    <h3 class="text-xl font-bold text-slate-700" style="text-align: center; border-bottom: 4px solid #cbd5e1; padding-bottom: 5px; margin-bottom: 15px;">EKRAN KINA</h3>
+                    <span class="seats-info text-md text-gray-600">
+                      Liczba miejsc: <strong id="halls-seats-count" class="text-blue-600">0</strong>
+                    </span>
+                  </div>
+
+                  <div class="grid-scroller" style="overflow: auto; padding: 20px;">
+                    <%# ZWIĘKSZONA SIATKA: 15 kolumn po 40px + gap 8px %>
+                    <div id="halls-cinema-grid" class="cinema-grid" style="display: grid; grid-template-columns: repeat(15, 40px); gap: 8px; justify-content: center; min-width: max-content;">
+                      <%# Siatka jest generowana przez skrypt adminPanel.js %>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+
+              <input type="hidden" name="hall[layout_data]" id="halls-layoutDataInput">
+              <input type="hidden" name="hall[seats]" id="halls-seatsCountInput">
+            </div>
+
+            <div class="form-footer">
+              <button type="submit" id="saveHallLayout" class="btn-save">
+                <i class="fas fa-save"></i> Zapisz Układ Sali
+              </button>
+            </div>
+
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%# ZAKTUALIZOWANE STYLE DLA WIĘKSZYCH PRZYCISKÓW %>
+<style>
+    .tool-item.active { background: #e2e8f0; border-color: #6366f1 !important; }
+
+    /* Podstawowy styl komórki */
+    .grid-cell {
+        width: 40px; height: 40px; /* Większe przyciski */
+        background: #e2e8f0;
+        border-radius: 8px;
+        display: flex; align-items: center; justify-content: center;
+        cursor: pointer;
+        font-size: 16px; /* Większa ikona */
+        color: white;
+        transition: transform 0.1s;
+    }
+    .grid-cell:hover { transform: scale(1.05); }
+
+    .grid-cell.cell-type-0 { background: #f1f5f9; border: 1px dashed #cbd5e1; } /* Puste */
+    .grid-cell.cell-type-1 { background: #6366f1; box-shadow: 0 2px 4px rgba(99, 102, 241, 0.3); } /* Zwykłe */
+    .grid-cell.cell-type-3 { background: #3b82f6; box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3); } /* Niepełnosprawne */
+
+    /* Kanapa - rozciągnięta na 2 pola */
+    .grid-cell.cell-couch-wide {
+        grid-column: span 2; /* KLUCZOWE: Zajmuje 2 kolumny */
+        width: auto; /* Szerokość dostosuje się do gridu (40+40+8 = 88px) */
+        background: #f43f5e;
+        box-shadow: 0 2px 4px rgba(244, 63, 94, 0.3);
+    }
+
+    .editor-layout { display: flex; gap: 20px; height: 750px; } /* Wyższy kontener */
+    .editor-palette { width: 250px; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+    .editor-grid-area { flex-grow: 1; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); display: flex; flex-direction: column; align-items: center;}
+
+    .tool-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px; border: 2px solid transparent; border-radius: 8px; margin-bottom: 5px; transition: all 0.2s; }
+    .tool-item:hover { background: #f8fafc; }
+    .tool-icon { width: 24px; text-align: center; font-size: 1.2rem; }
+    .tool-seat-icon { color: #6366f1; }
+    .tool-vip-icon { color: #f43f5e; }
+    .tool-accessible-icon { color: #3b82f6; }
+    .tool-aisle { color: #64748b; }
+</style>
+
+<%= javascript_include_tag "adminPanel" %>

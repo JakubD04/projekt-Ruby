@@ -1,0 +1,360 @@
+<div class="employee-dashboard-wrapper">
+
+  <div class="employee-header">
+    <div>
+      <h1 class="employee-title">Panel Pracownika</h1>
+      <%# Pobieramy nazwę zalogowanego użytkownika %>
+      <p style="color: #000000; margin-top: 5px; font-weight:bold;">
+        Zalogowany jako: <strong><%= @current_user.name %></strong>
+      </p>
+    </div>
+  </div>
+
+  <div class="stats-container">
+    <div class="stat-card">
+      <div class="stat-icon"><i class="fas fa-ticket-alt"></i></div>
+      <h3 class="stat-title">Sprzedano dzisiaj</h3>
+      <p class="stat-value"><%= @stats[:tickets_today] %></p>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon" style="color: #22c55e; background: #dcfce7;"><i class="fas fa-coins"></i></div>
+      <h3 class="stat-title">Utarg dzisiaj</h3>
+      <p class="stat-value green"><%= number_to_currency(@stats[:revenue_today], unit: "PLN", format: "%n %u") %></p>
+    </div>
+
+    <div class="stat-card" onclick="openScreeningManager()" style="cursor: pointer; border: 2px solid #fcd34d;">
+      <div class="stat-icon" style="background: #fef3c7; color: #d97706;">
+        <i class="fas fa-tools"></i>
+      </div>
+      <h3 class="stat-title">Seanse</h3>
+      <p class="stat-value" style="font-size: 1.5rem;">Zarządzaj seansami</p>
+    </div>
+
+    <div class="stat-card" onclick="openTicketManager()" style="cursor: pointer; border: 2px solid #e0f2fe;">
+      <div class="stat-icon" style="background: #e0f2fe; color: #0284c7;">
+        <i class="fas fa-clipboard-list"></i>
+      </div>
+      <h3 class="stat-title">Bilety</h3>
+      <p class="stat-value" style="font-size: 1.5rem;">Zarządzaj biletami</p>
+    </div>
+  </div>
+
+  <div class="emp-table-container">
+    <h2 style="margin-bottom: 20px; color: #334155; font-size: 1.5rem;">Sprzedaż biletów na seanse</h2>
+    <table class="emp-table">
+      <thead>
+      <tr>
+        <th>Data</th><th>Godzina</th><th>Film</th><th>Sala</th><th>Zajęte</th><th>Status</th><th>Akcja</th>
+      </tr>
+      </thead>
+      <tbody>
+      <% @screenings.each do |screening| %>
+        <tr>
+          <td><%= screening.date.strftime("%d.%m.%Y") %></td>
+          <td><%= screening.formatted_time %></td>
+          <td style="font-weight: 700;"><%= screening.movie.title %></td>
+          <td><%= screening.hall.name %></td>
+          <td>
+            <% occupancy = screening.occupancy_percentage %>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span style="font-size: 0.85rem; font-weight: 600;"><%= screening.bookings.where(status: 'paid').count %>/<%= screening.hall.seats %></span>
+              <div style="width: 80px; height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden;">
+                <div style="width: <%= occupancy %>%; height: 100%; background: <%= occupancy > 90 ? '#ef4444' : '#22c55e' %>;"></div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <% if screening.cancelled %>
+              <span class="badge danger">Odwołany</span>
+            <% else %>
+              <span class="badge success">Aktywny</span>
+            <% end %>
+          </td>
+          <td>
+            <% unless screening.cancelled %>
+              <%= link_to new_booking_path(screening.id), class: "emp-btn blue" do %>
+                <i class="fas fa-shopping-basket"></i> Sprzedaj
+              <% end %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%# MODAL ZARZĄDZANIA SEANSAMI %>
+<div id="screeningsManagerOverlay" class="emp-modal-overlay" style="display:none;">
+  <div class="emp-modal-container" id="managerContainer">
+    <div class="emp-modal-header">
+      <h2 style="margin: 0; font-size: 1.5rem; color: #1e293b; font-weight: 700;">Zarządzanie Seansami</h2>
+      <div class="emp-manager-actions">
+        <button id="backToTableBtn" class="emp-btn back"><i class="fas fa-arrow-left"></i> Wróć</button>
+        <button id="addScreeningBtn" class="emp-btn green"><i class="fas fa-plus"></i> Dodaj Seans</button>
+        <button id="closeManagerBtn" class="emp-close-btn">&times;</button>
+      </div>
+    </div>
+
+    <div class="emp-modal-body">
+      <div class="emp-modal-list" id="screeningsListContent">
+        <table class="emp-table">
+          <thead><tr><th>ID</th><th>Film</th><th>Sala</th><th>Data</th><th>Godzina</th><th>Status</th><th>Edycja</th></tr></thead>
+          <tbody>
+          <% @all_screenings.each do |s| %>
+            <tr class="<%= 'bg-red-50' if s.cancelled %> <%= 'bg-gray-100 opacity-60' if s.date < Date.today %>">
+              <td>#<%= s.id %></td>
+              <td style="font-weight: 700;"><%= s.movie.title %></td>
+              <td><%= s.hall.name %></td>
+              <td><%= s.date.strftime("%d.%m.%Y") %></td>
+              <td><%= s.formatted_time %></td>
+              <td>
+                <% if s.cancelled %>
+                  <span class="badge danger">Odwołany</span>
+                <% elsif s.date < Date.today %>
+                  <span class="badge gray">Zakończony</span>
+                <% else %>
+                  <span class="badge success">Aktywny</span>
+                <% end %>
+              </td>
+              <td>
+                <div style="display: flex; gap: 5px;">
+                  <button class="emp-icon-btn edit edit-screening-btn"
+                          data-id="<%= s.id %>"
+                          data-movie-id="<%= s.movie_id %>"
+                          data-hall-id="<%= s.hall_id %>"
+                          data-date="<%= s.date %>"
+                          data-time="<%= s.formatted_time %>"
+                          data-cancelled="<%= s.cancelled ? '1' : '0' %>">
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <%= button_to employee_delete_screening_path(id: s.id), method: :post, data: { confirm: 'Na pewno usunąć ten seans?' }, class: "emp-icon-btn delete" do %>
+                    <i class="fas fa-trash"></i>
+                  <% end %>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="emp-modal-form" id="screeningFormContent">
+        <div class="emp-form-wrapper">
+          <h3 id="formTitle" style="margin-bottom: 25px; font-size: 1.5rem; color: #1e293b;">Dodaj Seans</h3>
+          <%= form_with url: employee_add_screening_path, id: "screeningForm", local: true, style: "display: flex; flex-direction: column; flex-grow: 1;" do |f| %>
+            <input type="hidden" name="id" id="screeningId">
+            <div class="emp-form-group">
+              <label>Film</label>
+              <%= f.collection_select :movie_id, Movie.all, :id, :title, { prompt: "Wybierz film" }, { id: "inputScreeningMovie", required: true } %>
+            </div>
+            <div class="emp-form-group">
+              <label>Sala</label>
+              <%= f.collection_select :hall_id, Hall.all, :id, :name, { prompt: "Wybierz salę" }, { id: "inputScreeningHall", required: true } %>
+            </div>
+            <div class="emp-form-group">
+              <label>Data i Godzina</label>
+              <input type="datetime-local" name="date_time" id="inputScreeningDate" required>
+            </div>
+            <div class="emp-form-group" id="cancelledGroup" style="display:none;">
+              <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                <input type="checkbox" name="cancelled" id="inputScreeningCancelled" style="width: auto;">
+                <span style="color: #ef4444; font-weight: bold;">Seans odwołany</span>
+              </label>
+            </div>
+            <div style="margin-top: auto; padding-top: 20px; border-top: 1px solid #e2e8f0;">
+              <%= f.submit "Zapisz Zmiany", class: "emp-btn-save" %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%# MODAL ZARZĄDZANIA BILETAMI %>
+<div id="ticketManagerModal" class="emp-modal-overlay" style="display:none;">
+  <div class="emp-modal-container" style="max-width: 1200px; height: 85vh;">
+    <div class="emp-modal-header">
+      <h2 style="margin: 0; font-size: 1.5rem; color: #1e293b; font-weight: 700;">Zarządzanie Biletami</h2>
+      <button class="emp-close-btn" onclick="closeTicketManager()">&times;</button>
+    </div>
+    <div style="padding: 20px; display: flex; flex-direction: column; height: 100%; overflow: hidden;">
+
+      <div class="emp-filters-bar">
+        <div class="emp-filter-group">
+          <label>Email Użytkownika</label>
+          <input type="text" id="filterEmail" placeholder="np. kowalski@gmail.com">
+        </div>
+
+        <div class="emp-filter-group">
+          <label>Film</label>
+          <select id="filterMovie">
+            <option value="">Wszystkie filmy</option>
+          </select>
+        </div>
+        <div class="emp-filter-group">
+          <label>Data seansu</label>
+          <input type="date" id="filterDate">
+        </div>
+        <button class="emp-btn blue" onclick="searchTickets()">
+          <i class="fas fa-search"></i> Szukaj
+        </button>
+        <button class="emp-btn orange" onclick="resetTicketFilters()">Resetuj</button>
+      </div>
+
+      <div class="emp-table-container" style="flex-grow: 1; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 8px;">
+        <table class="emp-table" style="width: 100%;">
+          <thead>
+          <tr>
+            <th>ID</th><th>Klient</th><th>Film</th><th>Data Seansu</th><th>Miejsce</th><th>Status</th><th>Akcje</th>
+          </tr>
+          </thead>
+          <tbody id="ticketsTableBody">
+          <%# Wypełniane przez JavaScript %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%# Skrypty JavaScript %>
+<script>
+    // Dodajemy funkcję pobierającą token CSRF dla zapytań fetch
+    function getCsrfToken() {
+        return document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+    }
+
+    const overlay = document.getElementById('screeningsManagerOverlay');
+    const container = document.getElementById('managerContainer');
+    const form = document.getElementById('screeningForm');
+    const formTitle = document.getElementById('formTitle');
+
+    function openScreeningManager() {
+        overlay.style.display = 'flex';
+    }
+
+    document.getElementById('closeManagerBtn').addEventListener('click', () => {
+        overlay.style.display = 'none';
+        container.classList.remove('form-active');
+    });
+
+    document.getElementById('addScreeningBtn').addEventListener('click', () => {
+        form.reset();
+        document.getElementById('cancelledGroup').style.display = 'none';
+        document.getElementById('screeningId').value = '';
+        form.action = '<%= employee_add_screening_path %>';
+        formTitle.textContent = "Dodaj Nowy Seans";
+        container.classList.add('form-active');
+    });
+
+    document.getElementById('backToTableBtn').addEventListener('click', () => {
+        container.classList.remove('form-active');
+    });
+
+    document.getElementById('screeningsListContent').addEventListener('click', (e) => {
+        const btn = e.target.closest('.edit-screening-btn');
+        if (btn) {
+            form.reset();
+            form.action = '<%= employee_edit_screening_path %>';
+            formTitle.textContent = "Edytuj Seans";
+            document.getElementById('screeningId').value = btn.dataset.id;
+            document.getElementById('inputScreeningMovie').value = btn.dataset.movieId;
+            document.getElementById('inputScreeningHall').value = btn.dataset.hallId;
+            document.getElementById('inputScreeningDate').value = btn.dataset.date + 'T' + btn.dataset.time;
+            if (btn.dataset.cancelled == '1') document.getElementById('inputScreeningCancelled').checked = true;
+            document.getElementById('cancelledGroup').style.display = 'block';
+            container.classList.add('form-active');
+        }
+    });
+
+    function openTicketManager() {
+        document.getElementById('ticketManagerModal').style.display = 'flex';
+        loadMoviesForFilter();
+        searchTickets();
+    }
+
+    function closeTicketManager() {
+        document.getElementById('ticketManagerModal').style.display = 'none';
+    }
+
+    async function loadMoviesForFilter() {
+        const select = document.getElementById('filterMovie');
+        if (select.options.length > 1) return;
+        try {
+            const res = await fetch('<%= employee_movies_list_path %>');
+            const data = await res.json();
+            if(data.success) {
+                data.movies.forEach(m => {
+                    const opt = document.createElement('option');
+                    opt.value = m.id;
+                    opt.innerText = m.title;
+                    select.appendChild(opt);
+                });
+            }
+        } catch(e) { console.error(e); }
+    }
+
+    async function searchTickets() {
+        const email = document.getElementById('filterEmail').value;
+        const movieId = document.getElementById('filterMovie').value;
+        const date = document.getElementById('filterDate').value;
+        const params = new URLSearchParams({ email, movieId, date });
+        const tbody = document.getElementById('ticketsTableBody');
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">Ładowanie...</td></tr>';
+
+        try {
+            const res = await fetch(`<%= employee_tickets_api_path %>?${params.toString()}`);
+            const data = await res.json();
+            tbody.innerHTML = '';
+
+            if(!data.success || data.tickets.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">Brak biletów.</td></tr>';
+                return;
+            }
+
+            data.tickets.forEach(t => {
+                const tr = document.createElement('tr');
+                let statusColor = t.status === 'cancelled' ? '#ef4444' : (t.status === 'paid' ? '#22c55e' : '#f59e0b');
+                let isCancellable = (t.status !== 'cancelled' && t.status !== 'returned');
+
+                tr.innerHTML = `
+                    <td><strong>#${t.id}</strong></td>
+                    <td><span style="font-weight:600;">${t.user_name}</span><br><small style="color:#64748b;">${t.user_email}</small></td>
+                    <td>${t.movie_title}</td>
+                    <td>${new Date(t.date).toLocaleDateString('pl-PL')} <span class="badge" style="background:#eff6ff; color:#1d4ed8;">${t.time.slice(0, 5)}</span></td>
+                    <td>${t.seat_number}</td>
+                    <td><span style="color: ${statusColor}; font-weight: bold; text-transform: uppercase;">${t.status}</span></td>
+                    <td>${isCancellable ? `<button class="emp-btn orange" style="padding: 5px 10px; font-size: 0.8rem;" onclick="refundTicket(${t.id})">Zwróć</button>` : '-'}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        } catch(err) { tbody.innerHTML = '<tr><td colspan="7" style="color:red;">Błąd pobierania danych.</td></tr>'; }
+    }
+
+    async function refundTicket(ticketId) {
+        if(!confirm(`Czy na pewno chcesz zwrócić bilet #${ticketId}?`)) return;
+        try {
+            const res = await fetch('<%= employee_refund_ticket_path %>', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-Token': getCsrfToken()
+                },
+                body: JSON.stringify({ ticketId })
+            });
+            const data = await res.json();
+            if(data.success) { alert("Bilet zwrócony."); searchTickets(); }
+            else { alert("Błąd: " + data.message); }
+        } catch(e) { alert("Błąd serwera."); }
+    }
+
+    function resetTicketFilters() {
+        document.getElementById('filterEmail').value = '';
+        document.getElementById('filterMovie').value = '';
+        document.getElementById('filterDate').value = '';
+        searchTickets();
+    }
+</script>

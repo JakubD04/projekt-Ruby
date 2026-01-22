@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Cheljoz Cinema</title>
+
+  <%# Niezbędne tagi Rails dla CSRF i Turbo %>
+  <%= csrf_meta_tags %>
+  <%= csp_meta_tag %>
+
+  <%# Główny arkusz stylów aplikacji %>
+  <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+
+  <%# Ładowanie specyficznych arkuszy stylów - Asset Pipeline sam je odnajdzie %>
+  <%= stylesheet_link_tag "styleMain", "data-turbo-track": "reload" %>
+  <%= stylesheet_link_tag "styleLogin", "data-turbo-track": "reload" %>
+  <%= stylesheet_link_tag "priceList", "data-turbo-track": "reload" %>
+  <%= stylesheet_link_tag "styleContact", "data-turbo-track": "reload" %>
+  <%= stylesheet_link_tag "stylePremieres", "data-turbo-track": "reload" %>
+  <%= stylesheet_link_tag "styleAdmin", "data-turbo-track": "reload" %>
+  <%= stylesheet_link_tag "styleHalls", "data-turbo-track": "reload" %>
+  <%= stylesheet_link_tag "styleRepertory", "data-turbo-track": "reload" %>
+  <%= stylesheet_link_tag "styleChooseSeat", "data-turbo-track": "reload" %>
+  <%= stylesheet_link_tag "adminStat", "data-turbo-track": "reload" %>
+  <%= stylesheet_link_tag "styleAccountUser", "data-turbo-track": "reload" %>
+  <%= stylesheet_link_tag "styleEmployee", "data-turbo-track": "reload" %>
+
+  <%# Tailwind CDN i FontAwesome %>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <%# Importmapy - zarządzają nowoczesnym JavaScriptem w Rails 8 %>
+  <%= javascript_importmap_tags %>
+
+  <%# Skrypty pomocnicze ładowane tradycyjnie - upewnij się, że używają turbo:load %>
+  <%= javascript_include_tag "application_utils", "data-turbo-track": "reload", defer: true %>
+  <%= javascript_include_tag "reportory", "data-turbo-track": "reload", defer: true %>
+</head>
+
+<body class="bg-gradient-login">
+
+<%# Nagłówek strony %>
+<%= render 'layouts/header' %>
+
+<main class="content-wrapper">
+  <%# Treść konkretnej podstrony %>
+  <%= yield %>
+</main>
+
+<%# Stopka strony %>
+<%= render 'layouts/footer' %>
+
+</body>
+</html>
